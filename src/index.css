@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --balloon-bg: #F3F6FA;
+    --balloon-card: #FFFFFF;
+    --balloon-pink: #FFB5B5;
+    --balloon-blue: #B5E2FF;
+    --balloon-yellow: #FFECA3;
+    --balloon-green: #C1E9C1;
+    --balloon-purple: #D9C1F2;
+    --balloon-brown: #8D5B4C;
+    --balloon-dark: #3D342E;
+    --balloon-border: #E3EDF7;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #F3F6FA;
+    color: #3D342E;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+}
+
+.cute-font {
+  font-family: 'Fredoka', 'Noto Sans TC', cursive, sans-serif;
+}
+
+.balloon-shadow {
+  box-shadow: 0 16px 36px -12px rgba(181, 226, 255, 0.5);
+}
+
+.card-soft-shadow {
+  box-shadow: 0 12px 28px -8px rgba(141, 91, 76, 0.08);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom styled date inputs */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  background: transparent;
+  bottom: 0;
+  color: transparent;
+  cursor: pointer;
+  height: auto;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: auto;
+}
+
+/* 🎈 飄浮背景氣球動畫 */
+@keyframes balloon-drift {
+  0% {
+    transform: translateY(110vh) translateX(0) rotate(0deg) scale(0.9);
+    opacity: 0;
+  }
+  10% { opacity: 0.65; }
+  90% { opacity: 0.65; }
+  100% {
+    transform: translateY(-20vh) translateX(50px) rotate(15deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.bg-balloon-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  animation: balloon-drift 16s linear infinite;
+}
+
+.bg-balloon-particle::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 6px solid currentColor;
+  opacity: 0.8;
+}
+
+/* 🐿️ 動態搖擺與彈跳 */
+@keyframes tail-wag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes balloon-sway {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-3px); }
+}
+
+@keyframes chipmunk-bounce {
+  0%, 100% { transform: scale(1) translateY(0); }
+  30% { transform: scale(1.12, 0.88) translateY(0); }
+  50% { transform: scale(0.92, 1.15) translateY(-18px); }
+  70% { transform: scale(1.04, 0.96) translateY(0); }
+}
+
+.animate-tail { 
+  animation: tail-wag 1.8s ease-in-out infinite; 
+  transform-origin: 20% 80%; 
+}
+
+.animate-balloons { 
+  animation: balloon-sway 3.2s ease-in-out infinite; 
+  transform-origin: 50% 100%; 
+}
+
+.active-jump { 
+  animation: chipmunk-bounce 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; 
+}

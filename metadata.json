@@ -1,0 +1,6 @@
+{
+  "name": "每週門診心理支持數量統計系統",
+  "description": "每週門診心理支持數量統計與可愛氣球貓咪桌面圖示系統",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
