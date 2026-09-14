@@ -2,7 +2,7 @@
   "id": "/",
   "name": "每週門診心理支持數量統計系統",
   "short_name": "心理支持統計",
-  "description": "每週門診心理支持數量統計與可愛氣球貓咪桌面圖示分享系統",
+  "description": "每週門診心理支持數量統計與可愛氣球貓咪桌面圖示系統",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,21 +11,33 @@
   "background_color": "#F3F6FA",
   "icons": [
     {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/cat-icon.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/cat-icon.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }

@@ -27,10 +27,25 @@ export function DesktopIconModal({
 
   if (!isOpen) return null;
 
-  // Convert SVG to PNG at target resolution and trigger download
+  // Convert SVG to PNG at target resolution or use pre-rendered files
   const handleDownloadPNG = async (size: number) => {
     setDownloadingSize(size);
     try {
+      if (size === 512 || size === 192) {
+        const fileUrl = size === 512 ? '/pwa-512x512.png' : '/pwa-192x192.png';
+        const res = await fetch(fileUrl);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.download = `每週門診心理支持_桌面圖示_${size}x${size}.png`;
+        a.href = URL.createObjectURL(blob);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setDownloadingSize(null);
+        onToast(`🎈 已成功下載 ${size}x${size} 高清桌面圖示！`);
+        return;
+      }
+
       const img = new Image();
       img.crossOrigin = 'anonymous';
 

@@ -16,6 +16,8 @@ import {
 import { ChipmunkVector } from './components/ChipmunkVector';
 import { CatDesktopIcon } from './components/CatDesktopIcon';
 import { DesktopIconModal } from './components/DesktopIconModal';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ReportCardTemplate } from './components/ReportCardTemplate';
 import { ShareCardModal } from './components/ShareCardModal';
 import { DirectEditModal } from './components/DirectEditModal';
@@ -307,6 +309,7 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <PWAInstallButton variant="compact" />
           <button
             id="header-desktop-icon-btn"
             type="button"
@@ -569,8 +572,9 @@ export default function App() {
           </div>
         </section>
 
-        {/* Action Buttons (Copy, Generate Share Card, Desktop Icon) */}
+        {/* Action Buttons (Copy, Generate Share Card, Desktop Icon, PWA Install) */}
         <div className="flex flex-col gap-3">
+          <PWAInstallButton variant="full" />
           <button
             id="desktop-icon-action-btn"
             type="button"
@@ -638,6 +642,9 @@ export default function App() {
         onClose={() => setDesktopIconModalOpen(false)}
         onToast={(msg) => showToast(msg, '🎈')}
       />
+
+      {/* Offline Status Connectivity Banner */}
+      <OfflineIndicator />
 
       {/* Toast Notification */}
       <Toast toast={toast} />
