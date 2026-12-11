@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check } from 'lucide-react';
+import { X, Check, PenLine } from 'lucide-react';
 
 interface DirectEditModalProps {
   isOpen: boolean;
@@ -35,52 +35,58 @@ export function DirectEditModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#3D342E]/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
+      className="fixed inset-0 z-50 bg-[#2B211C]/70 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[2rem] max-w-xs w-full p-6 border-2 border-[#E3EDF7] text-center shadow-2xl relative"
+        className="gouache-card rounded-3xl max-w-xs w-full p-6 border-2 border-[#D59233]/60 text-center shadow-2xl relative"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-between items-center pb-2 mb-3 border-b border-[#E3EDF7]">
-          <span className="text-xs font-bold text-[#3D342E] flex items-center gap-1">
-            ✏️ 直接輸入人數
+        <div className="flex justify-between items-center pb-3 mb-3 border-b border-[#DFCFB7]">
+          <span className="text-sm font-bold text-[#2B211C] flex items-center gap-1.5">
+            <PenLine className="w-4 h-4 text-[#B83B2B]" /> 直接輸入人數
           </span>
           <button
+            type="button"
             onClick={onClose}
-            className="w-6 h-6 rounded-full bg-[#F3F6FA] text-[#8D5B4C] hover:text-[#3D342E] flex items-center justify-center"
+            className="min-h-[40px] min-w-[40px] rounded-xl bg-[#EFE5D3] text-[#6A5144] hover:text-[#2B211C] flex items-center justify-center cursor-pointer"
+            aria-label="關閉"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
           <div>
-            <label className="text-[11px] text-[#8D5B4C] font-semibold block mb-1.5">
+            <label
+              htmlFor="direct-edit-number"
+              className="text-xs text-[#6A5144] font-medium block mb-2"
+            >
               請輸入本週支持心理的總人數：
             </label>
             <input
+              id="direct-edit-number"
               type="number"
               min="0"
               autoFocus
               value={val}
               onChange={(e) => setVal(e.target.value)}
-              className="w-full text-center text-3xl font-black text-[#8D5B4C] py-2 px-3 bg-[#F3F6FA] border-2 border-[#B5E2FF] rounded-2xl focus:outline-none focus:border-[#FFB5B5]"
-              style={{ fontFamily: "'Fredoka', 'Noto Sans TC', sans-serif" }}
+              className="w-full text-center text-3xl font-extrabold text-[#B83B2B] tabular-nums py-2.5 px-3 bg-[#F6EFE2] border-2 border-[#D59233]/70 rounded-xl focus:outline-none focus:border-[#B83B2B]"
+              style={{ fontFamily: "'Fraunces', 'Noto Sans TC', serif" }}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 mt-2">
+          <div className="grid grid-cols-2 gap-2.5 mt-1">
             <button
               type="button"
               onClick={onClose}
-              className="py-2.5 px-3 rounded-xl bg-[#F3F6FA] text-[#8D5B4C] text-xs font-bold hover:bg-[#E3EDF7]"
+              className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#EFE5D3] text-[#6A5144] text-xs font-bold hover:bg-[#DFCFB7]/70 cursor-pointer"
             >
               取消
             </button>
             <button
               type="submit"
-              className="py-2.5 px-3 rounded-xl bg-[#FFB5B5] text-white text-xs font-bold hover:bg-opacity-90 flex items-center justify-center gap-1 shadow-sm"
+              className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#B83B2B] text-white text-xs font-bold hover:bg-[#9E3122] flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" /> 確認設定
             </button>

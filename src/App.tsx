@@ -3,18 +3,19 @@ import html2canvas from 'html2canvas';
 import confetti from 'canvas-confetti';
 import {
   Calendar,
-  Cloud,
+  BookOpen,
   Copy,
-  Sparkles,
   RotateCcw,
   Minus,
   Plus,
   PenLine,
-  ChevronRight,
+  Image as ImageIcon,
   HeartHandshake,
 } from 'lucide-react';
-import { ChipmunkVector } from './components/ChipmunkVector';
+import { PandaReadingMascot } from './components/PandaReadingMascot';
 import { CatDesktopIcon } from './components/CatDesktopIcon';
+import { ChipmunkVector } from './components/ChipmunkVector';
+import { FolkCornerFloral, FolkDivider } from './components/FolkFloralDecor';
 import { DesktopIconModal } from './components/DesktopIconModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -23,6 +24,7 @@ import { ShareCardModal } from './components/ShareCardModal';
 import { DirectEditModal } from './components/DirectEditModal';
 import { Toast } from './components/Toast';
 import { ToastState } from './types';
+import folkBackdropImg from './assets/images/folk_gouache_backdrop_1796997472331.jpg';
 
 export default function App() {
   const [total, setTotal] = useState<number>(() => {
@@ -33,8 +35,9 @@ export default function App() {
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [isJumping, setIsJumping] = useState<boolean>(false);
-  const [showHeart, setShowHeart] = useState<boolean>(false);
+  const [showFloatingSpark, setShowFloatingSpark] = useState<boolean>(false);
   const [counterBump, setCounterBump] = useState<boolean>(false);
+  const [confirmReset, setConfirmReset] = useState<boolean>(false);
 
   // Modals & toast
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
@@ -42,7 +45,7 @@ export default function App() {
   const [shareImageUrl, setShareImageUrl] = useState<string>('');
   const [directEditOpen, setDirectEditOpen] = useState<boolean>(false);
   const [desktopIconModalOpen, setDesktopIconModalOpen] = useState<boolean>(false);
-  const [mascot, setMascot] = useState<'cat' | 'chipmunk'>('cat');
+  const [mascot, setMascot] = useState<'panda' | 'cat' | 'chipmunk'>('panda');
   const [toast, setToast] = useState<ToastState>({ show: false, message: '' });
 
   const cardRef = useRef<HTMLDivElement>(null);
@@ -70,6 +73,13 @@ export default function App() {
     if (endDate) localStorage.setItem('balloon_cozy_end_date', endDate);
   }, [startDate, endDate]);
 
+  // Auto-cancel 2-step reset confirmation after 3 seconds
+  useEffect(() => {
+    if (!confirmReset) return;
+    const timer = setTimeout(() => setConfirmReset(false), 3000);
+    return () => clearTimeout(timer);
+  }, [confirmReset]);
+
   const formatDateString = (dateObj: Date): string => {
     const yyyy = dateObj.getFullYear();
     const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -79,7 +89,7 @@ export default function App() {
 
   const setThisWeek = () => {
     const today = new Date();
-    const currentDay = today.getDay(); // 0 is Sunday, 1 is Monday...
+    const currentDay = today.getDay();
     const monday = new Date(today);
     const monDiff = currentDay === 0 ? -6 : 1 - currentDay;
     monday.setDate(today.getDate() + monDiff);
@@ -103,7 +113,7 @@ export default function App() {
 
     setStartDate(formatDateString(monday));
     setEndDate(formatDateString(sunday));
-    showToast('📅 已切換至上週日期區間', '🗓️');
+    showToast('已切換至上週統計期間', '📅');
   };
 
   const getFormattedPeriod = (): string => {
@@ -124,7 +134,7 @@ export default function App() {
     return parts.length === 3 ? `${parts[1]}月${parts[2]}日` : '結束日期';
   };
 
-  const showToast = (message: string, icon = '🎈') => {
+  const showToast = (message: string, icon = '🐼') => {
     setToast({ show: true, message, icon });
     setTimeout(() => {
       setToast({ show: false, message: '' });
@@ -133,33 +143,31 @@ export default function App() {
 
   // Adjust count
   const adjustCount = (amount: number) => {
+    setConfirmReset(false);
     setTotal((prev) => {
       const next = prev + amount;
       return next >= 0 ? next : 0;
     });
 
-    // Trigger Chipmunk Jump animation
     setIsJumping(false);
     requestAnimationFrame(() => {
       setIsJumping(true);
-      setTimeout(() => setIsJumping(false), 600);
+      setTimeout(() => setIsJumping(false), 550);
     });
 
-    // Bump counter
     setCounterBump(true);
     setTimeout(() => setCounterBump(false), 200);
 
-    // If increasing, trigger flying heart/balloon + soft micro confetti
     if (amount > 0) {
-      setShowHeart(true);
-      setTimeout(() => setShowHeart(false), 600);
+      setShowFloatingSpark(true);
+      setTimeout(() => setShowFloatingSpark(false), 550);
 
       if (amount >= 10) {
         confetti({
-          particleCount: 25,
-          spread: 45,
+          particleCount: 24,
+          spread: 48,
           origin: { y: 0.6 },
-          colors: ['#FFB5B5', '#B5E2FF', '#FFECA3', '#C1E9C1', '#D9C1F2'],
+          colors: ['#B83B2B', '#D59233', '#4E6E52', '#F3D99B', '#D6604D'],
         });
       }
     }
@@ -169,60 +177,70 @@ export default function App() {
     setIsJumping(false);
     requestAnimationFrame(() => {
       setIsJumping(true);
-      setTimeout(() => setIsJumping(false), 600);
+      setTimeout(() => setIsJumping(false), 550);
     });
 
-    if (mascot === 'cat') {
-      const catEncouragements = [
-        `🐱 喵～握緊五彩氣球，本週已溫暖陪伴了 ${total} 位朋友！`,
-        `🐱 小虎斑貓咪向辛苦奉獻的心理師拍拍手打氣！`,
-        `🐱 陽光灑進小房間，每一顆氣球都載著治癒與希望～`,
-        `🐱 謝謝你溫柔傾聽每個心靈故事，今天也是元氣滿滿的一天！`,
-        `🐱 喵嗚！點擊右上角「桌面圖示」可以將我放到你的桌面喔！`,
+    if (mascot === 'panda') {
+      const pandaNotes = [
+        `眼鏡貓熊翻開溫柔的筆記本：本週已陪伴支持了 ${total} 位朋友。`,
+        `沏一壺熱茶，讀一頁好書，謝謝心理師每一份沉靜而堅定的傾聽。`,
+        `水粉畫裡的小花正悄悄綻放，辛苦了，今天也要好好照顧自己喔！`,
+        `在柔和的紙頁與暖陽間，每一筆紀錄都是心靈被接住的痕跡。`,
       ];
-      const picked = catEncouragements[Math.floor(Math.random() * catEncouragements.length)];
+      const picked = pandaNotes[Math.floor(Math.random() * pandaNotes.length)];
+      showToast(picked, '🐼');
+    } else if (mascot === 'cat') {
+      const catNotes = [
+        `小虎斑貓咪握著氣球，本週已溫暖陪伴了 ${total} 位朋友！`,
+        `點選右上角「桌面圖示」可以下載並將氣球貓咪放到你的桌面喔！`,
+      ];
+      const picked = catNotes[Math.floor(Math.random() * catNotes.length)];
       showToast(picked, '🐱');
     } else {
-      const encouragements = [
-        `🐿️ 飛吧！彩色氣球，本週已溫暖支持了 ${total} 位朋友！`,
-        `🐿️ 花栗鼠為每位前來諮詢的朋友拍拍手！`,
-        `🐿️ 辛苦了！心理健康支持是非常偉大溫柔的守護！`,
-        `🐿️ 彩色氣球飄呀飄，載滿了大家的祝福與力量！`,
+      const chipmunkNotes = [
+        `拿著星星仙女棒的小花栗鼠揮出溫暖星光：本週已支持陪伴了 ${total} 位朋友！`,
+        `花栗鼠點亮水粉童話裡的星星魔法，為每位門診夥伴與心理師加油打氣！`,
+        `辛苦了，每一份傾聽都像仙女棒的微光一樣溫柔而有力量！`,
       ];
-      const picked = encouragements[Math.floor(Math.random() * encouragements.length)];
-      showToast(picked, '🐿️');
+      const picked = chipmunkNotes[Math.floor(Math.random() * chipmunkNotes.length)];
+      showToast(picked, '🪄');
     }
   };
 
-  const resetCount = () => {
-    if (window.confirm('確定要將本週統計人數重設為 0 嗎？')) {
-      setTotal(0);
-      showToast('🎈 氣球全部放飛！歸零成功。', '✨');
+  const handleResetClick = () => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
     }
+    setTotal(0);
+    setConfirmReset(false);
+    showToast('已將本週統計人數重設為 0', '📖');
   };
+
+  const periodString = getFormattedPeriod();
+
+  // Exact copy format requested by user
+  const copyTextPreview = `✨ 本週門診心理支持數量： ${total} 位 ✨\n📅 統計期間：${periodString}`;
 
   // Copy text to clipboard
   const copyToClipboard = async () => {
-    const period = getFormattedPeriod();
-    const textToCopy = `✨ 本週門診心理支持數量：${total} 位 ✨\n📅 統計期間：${period}\n🎈 感謝所有溫柔守護的心靈夥伴！`;
-
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(textToCopy);
-        showToast(`🎈 複製成功！共溫暖支持了 ${total} 位！`, '📋');
+        await navigator.clipboard.writeText(copyTextPreview);
+        showToast(`複製成功！已複製 ${total} 位統計文字`, '📋');
       } else {
         const tempTextArea = document.createElement('textarea');
-        tempTextArea.value = textToCopy;
+        tempTextArea.value = copyTextPreview;
         tempTextArea.style.position = 'fixed';
         tempTextArea.style.left = '-9999px';
         document.body.appendChild(tempTextArea);
         tempTextArea.select();
         document.execCommand('copy');
         document.body.removeChild(tempTextArea);
-        showToast(`🎈 複製成功！共溫暖支持了 ${total} 位！`, '📋');
+        showToast(`複製成功！已複製 ${total} 位統計文字`, '📋');
       }
     } catch {
-      showToast('複製失敗，請手動複製文字', '❌');
+      showToast('複製失敗，請手動複製文字', '⚠️');
     }
   };
 
@@ -231,21 +249,19 @@ export default function App() {
     setShareModalOpen(true);
     setShareModalLoading(true);
 
-    // Trigger celebratory confetti
     confetti({
-      particleCount: 50,
-      spread: 70,
+      particleCount: 42,
+      spread: 65,
       origin: { y: 0.5 },
-      colors: ['#FFB5B5', '#B5E2FF', '#FFECA3', '#C1E9C1', '#D9C1F2'],
+      colors: ['#B83B2B', '#D59233', '#4E6E52', '#F3D99B', '#D6604D'],
     });
 
-    // Wait for DOM to stabilize
     setTimeout(async () => {
       if (!cardRef.current) return;
       try {
         const canvas = await html2canvas(cardRef.current, {
-          backgroundColor: '#F3F6FA',
-          scale: 3, // Ultra-sharp 3x resolution
+          backgroundColor: '#F6EFE2',
+          scale: 3,
           useCORS: true,
           logging: false,
         });
@@ -261,350 +277,381 @@ export default function App() {
     }, 350);
   };
 
-  const periodString = getFormattedPeriod();
-
   return (
-    <div className="min-h-screen pb-16 px-4 flex flex-col justify-between relative selection:bg-[#FFB5B5]/40">
-      {/* 🎈 五彩飄浮背景氣球 */}
+    <div className="min-h-screen gouache-paper-bg pb-16 relative selection:bg-[#D59233]/30">
+      {/* Top Folk Decorative Paper Strip */}
       <div
-        className="bg-balloon-particle w-10 h-12"
-        style={{ left: '7%', animationDelay: '0s', animationDuration: '17s', backgroundColor: '#FFB5B5', color: '#FFB5B5' }}
-      />
-      <div
-        className="bg-balloon-particle w-14 h-16"
-        style={{ left: '26%', animationDelay: '4s', animationDuration: '20s', backgroundColor: '#B5E2FF', color: '#B5E2FF' }}
-      />
-      <div
-        className="bg-balloon-particle w-11 h-13"
-        style={{ left: '55%', animationDelay: '1.5s', animationDuration: '15s', backgroundColor: '#FFECA3', color: '#FFECA3' }}
-      />
-      <div
-        className="bg-balloon-particle w-16 h-20"
-        style={{ left: '78%', animationDelay: '6s', animationDuration: '22s', backgroundColor: '#C1E9C1', color: '#C1E9C1' }}
-      />
-      <div
-        className="bg-balloon-particle w-12 h-15"
-        style={{ left: '92%', animationDelay: '3s', animationDuration: '18s', backgroundColor: '#D9C1F2', color: '#D9C1F2' }}
+        className="h-2.5 w-full bg-repeat-x opacity-85 border-b border-[#D59233]/50"
+        style={{
+          backgroundImage: `url(${folkBackdropImg})`,
+          backgroundSize: '260px auto',
+          backgroundPosition: 'center top',
+        }}
+        aria-hidden="true"
       />
 
-      {/* Header Navigation */}
-      <header className="max-w-md w-full mx-auto pt-7 pb-4 flex justify-between items-center border-b-2 border-[#E3EDF7]/70 relative z-10">
-        <div className="flex items-center gap-2.5">
-          {/* Animated Flying Balloon Icon */}
-          <div className="w-11 h-11 rounded-full bg-[#FFB5B5]/20 border-2 border-[#E3EDF7] flex items-center justify-center relative shadow-sm">
-            <span className="text-xl animate-bounce">🎈</span>
-            <span className="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FFB5B5] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FFB5B5]" />
-            </span>
-          </div>
-          <div>
-            <h1 className="text-base font-extrabold tracking-wider text-[#3D342E] cute-font flex items-center gap-1">
-              BALLOON COZY <span className="text-xs text-[#FFB5B5]">🎈</span>
-            </h1>
-            <p className="text-[10px] text-[#8D5B4C] font-bold tracking-widest">
-              每週門診心理支持統計
-            </p>
-          </div>
+      {/* Clean 3-Zone Top Navigation Bar */}
+      <header className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-4 flex items-center justify-between gap-4 border-b border-[#DFCFB7]">
+        {/* Zone 1: Brand Title */}
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="storybook-font text-lg sm:text-xl font-bold tracking-tight text-[#B83B2B] whitespace-nowrap shrink-0">
+            Folk Tale Studio
+          </span>
+          <span className="hidden sm:inline text-[#DFCFB7]" aria-hidden="true">|</span>
+          <span className="hidden sm:inline text-xs font-medium text-[#6A5144] truncate">
+            每週門診心理支持統計
+          </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        {/* Zone 2: Quiet Unboxed Period Metadata */}
+        <div
+          id="header-date-badge"
+          className="hidden md:flex items-center gap-2 text-xs font-medium text-[#6A5144] whitespace-nowrap shrink-0"
+        >
+          <span>統計期間</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-bold text-[#2B211C] tabular-nums">{periodString}</span>
+        </div>
+
+        {/* Zone 3: Utility Actions */}
+        <div className="flex items-center gap-2 shrink-0">
           <PWAInstallButton variant="compact" />
           <button
             id="header-desktop-icon-btn"
             type="button"
             onClick={() => setDesktopIconModalOpen(true)}
-            className="text-[10px] bg-white hover:bg-[#FFB5B5]/15 border border-[#FFB5B5]/50 px-2.5 py-1.5 rounded-full text-[#8D5B4C] font-bold shadow-xs flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
-            title="查看並下載依圖片製作的桌面 Icon"
+            className="min-h-[40px] px-3 py-2 rounded-xl bg-[#FFFDF7] hover:bg-[#EFE5D3] border border-[#DFCFB7] text-[#2B211C] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            title="查看並下載 PWA 桌面圖示"
           >
-            <span className="text-xs">🐱</span> 桌面圖示
+            <ImageIcon className="w-3.5 h-3.5 text-[#B83B2B]" />
+            <span>桌面圖示</span>
           </button>
-          <span
-            id="header-date-badge"
-            className="text-[10px] bg-white border border-[#E3EDF7] px-2.5 py-1.5 rounded-full text-[#8D5B4C] shadow-sm font-semibold flex items-center gap-1.5"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FFB5B5] animate-pulse" />
-            {periodString}
-          </span>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="max-w-md w-full mx-auto my-auto py-5 relative z-10">
-        {/* Date Period Selector Card (Soft Cloud Design) */}
-        <section className="bg-white rounded-[2rem] p-5 mb-5 border-2 border-[#E3EDF7] balloon-shadow relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold text-[#3D342E] tracking-wider uppercase flex items-center gap-2">
-              <Cloud className="w-3.5 h-3.5 text-[#B5E2FF]" /> 選擇統計日期區間
-            </h3>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={setThisWeek}
-                className="text-[10px] px-2 py-0.5 bg-[#F3F6FA] hover:bg-[#E3EDF7] text-[#8D5B4C] rounded-md font-semibold transition-colors"
-              >
-                本週
-              </button>
-              <button
-                type="button"
-                onClick={setLastWeek}
-                className="text-[10px] px-2 py-0.5 bg-[#F3F6FA] hover:bg-[#E3EDF7] text-[#8D5B4C] rounded-md font-semibold transition-colors"
-              >
-                上週
-              </button>
-            </div>
-          </div>
+      {/* Main Responsive Container */}
+      <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT COLUMN: Storybook Hero Mascot & Tactile Counter */}
+          <section className="lg:col-span-7 gouache-card rounded-3xl p-6 sm:p-8 border border-[#DFCFB7] relative overflow-hidden">
+            {/* Folk Gouache Corner Florals */}
+            <FolkCornerFloral className="w-20 h-20 absolute top-1 left-1 opacity-85" />
+            <FolkCornerFloral className="w-20 h-20 absolute top-1 right-1 opacity-85" flip />
 
-          <div className="grid grid-cols-7 items-center bg-[#F3F6FA]/70 p-2 rounded-2xl border border-[#E3EDF7]/60">
-            {/* Start Date */}
-            <div className="col-span-3 relative bg-white hover:bg-[#F3F6FA] rounded-xl py-2 px-3 border border-[#E3EDF7] flex items-center justify-between transition-colors shadow-xs">
-              <span id="start-date-label" className="text-xs font-bold text-[#8D5B4C]">
-                {getDisplayStartDate()}
+            {/* Top Mascot Switcher & Quiet Story Subtitle */}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5 relative z-10">
+              <div className="flex items-center gap-1 p-1 bg-[#EFE5D3] rounded-xl border border-[#DFCFB7]">
+                <button
+                  type="button"
+                  onClick={() => setMascot('panda')}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    mascot === 'panda'
+                      ? 'bg-[#FFFDF7] text-[#B83B2B] shadow-xs'
+                      : 'text-[#6A5144] hover:text-[#2B211C]'
+                  }`}
+                >
+                  眼鏡貓熊
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMascot('cat')}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    mascot === 'cat'
+                      ? 'bg-[#FFFDF7] text-[#B83B2B] shadow-xs'
+                      : 'text-[#6A5144] hover:text-[#2B211C]'
+                  }`}
+                >
+                  氣球小貓
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMascot('chipmunk')}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    mascot === 'chipmunk'
+                      ? 'bg-[#FFFDF7] text-[#B83B2B] shadow-xs'
+                      : 'text-[#6A5144] hover:text-[#2B211C]'
+                  }`}
+                >
+                  仙女棒花栗鼠
+                </button>
+              </div>
+
+              <span className="text-xs text-[#4E6E52] font-semibold">
+                民俗圖案水粉童話
               </span>
-              <Calendar className="w-3.5 h-3.5 text-[#FFB5B5]" />
-              <input
-                type="date"
-                id="start-date-input"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                title="選擇開始日期"
-              />
             </div>
 
-            <span className="col-span-1 text-center text-xs text-[#8D5B4C] font-extrabold">至</span>
-
-            {/* End Date */}
-            <div className="col-span-3 relative bg-white hover:bg-[#F3F6FA] rounded-xl py-2 px-3 border border-[#E3EDF7] flex items-center justify-between transition-colors shadow-xs">
-              <span id="end-date-label" className="text-xs font-bold text-[#8D5B4C]">
-                {getDisplayEndDate()}
-              </span>
-              <Calendar className="w-3.5 h-3.5 text-[#FFB5B5]" />
-              <input
-                type="date"
-                id="end-date-input"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
-                title="選擇結束日期"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Total Result Banner (Hero Card with Dynamic Balloon Mascot) */}
-        <section className="bg-white rounded-[2.5rem] p-7 mb-5 balloon-shadow border-2 border-[#E3EDF7] relative overflow-hidden flex flex-col items-center">
-          {/* Top background gentle accent */}
-          <div className="absolute -top-10 -right-10 w-28 h-28 bg-[#B5E2FF]/20 rounded-full blur-xl pointer-events-none" />
-          <div className="absolute -bottom-10 -left-10 w-28 h-28 bg-[#FFB5B5]/20 rounded-full blur-xl pointer-events-none" />
-
-          {/* Mascot Selector & Desktop Icon Button Pill */}
-          <div className="flex items-center justify-between w-full mb-3 z-10">
-            <div className="flex bg-[#F3F6FA] p-0.5 rounded-full border border-[#E3EDF7]">
-              <button
-                type="button"
-                onClick={() => setMascot('cat')}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all flex items-center gap-1 ${
-                  mascot === 'cat'
-                    ? 'bg-white text-[#8D5B4C] shadow-xs'
-                    : 'text-[#8D5B4C]/60 hover:text-[#8D5B4C]'
+            {/* Interactive Storybook Mascot Canvas */}
+            <div className="w-full flex flex-col items-center justify-center relative my-2 z-10">
+              <div
+                id="floating-heart"
+                className={`absolute -top-3 left-1/2 -translate-x-1/2 pointer-events-none transition-all duration-500 ease-out z-20 text-sm font-bold text-[#B83B2B] ${
+                  showFloatingSpark
+                    ? 'opacity-100 -translate-y-6 scale-125'
+                    : 'opacity-0 translate-y-0 scale-100'
                 }`}
               >
-                <span>🐱</span> 氣球小貓 (桌面圖示)
-              </button>
-              <button
-                type="button"
-                onClick={() => setMascot('chipmunk')}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all flex items-center gap-1 ${
-                  mascot === 'chipmunk'
-                    ? 'bg-white text-[#8D5B4C] shadow-xs'
-                    : 'text-[#8D5B4C]/60 hover:text-[#8D5B4C]'
-                }`}
-              >
-                <span>🐿️</span> 氣球花栗鼠
-              </button>
-            </div>
+                +1 溫柔支持
+              </div>
 
-            <button
-              type="button"
-              onClick={() => setDesktopIconModalOpen(true)}
-              className="text-[10px] text-[#8D5B4C] hover:text-[#3D342E] bg-[#FFB5B5]/15 hover:bg-[#FFB5B5]/25 border border-[#FFB5B5]/40 px-2 py-0.5 rounded-full font-bold transition-colors flex items-center gap-0.5"
-            >
-              <Sparkles className="w-2.5 h-2.5 text-[#FFB5B5]" /> 獲取圖示
-            </button>
-          </div>
-
-          {/* Dynamic Interactive Mascot Canvas */}
-          <div className="w-full h-44 flex justify-center items-end relative mb-2">
-            {/* Floating Small Balloon upon Addition */}
-            <div
-              id="floating-heart"
-              className={`absolute bottom-32 left-1/2 -translate-x-1/2 pointer-events-none transition-all duration-500 ease-out z-20 ${
-                showHeart
-                  ? 'opacity-100 -translate-y-12 scale-150 rotate-12'
-                  : 'opacity-0 translate-y-0 scale-100'
-              }`}
-            >
-              <span className="text-2xl drop-shadow-sm">🎈</span>
-            </div>
-
-            {mascot === 'cat' ? (
-              <div className="flex flex-col items-center">
+              {mascot === 'panda' ? (
+                <PandaReadingMascot
+                  onClick={pokeMascot}
+                  isJumping={isJumping}
+                  size={200}
+                />
+              ) : mascot === 'cat' ? (
                 <CatDesktopIcon
                   onClick={pokeMascot}
                   isJumping={isJumping}
-                  size={148}
-                  className="rounded-[24px] shadow-lg border border-white/80"
+                  size={184}
+                  className="rounded-[24px] shadow-md border-2 border-[#D59233]/60 p-1 bg-[#FFFDF7]"
                 />
+              ) : (
+                <ChipmunkVector
+                  onClick={pokeMascot}
+                  isJumping={isJumping}
+                  size={200}
+                />
+              )}
+            </div>
+
+            {/* Quiet Metadata & Headline */}
+            <div className="text-center mt-4 relative z-10">
+              <p
+                id="card-period-display"
+                className="text-xs text-[#6A5144] font-medium mb-1"
+              >
+                統計期間 <span aria-hidden="true">·</span>{' '}
+                <span className="font-bold text-[#2B211C] tabular-nums">{periodString}</span>
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#2B211C] tracking-wide">
+                本週門診心理支持數量
+              </h1>
+
+              <FolkDivider className="my-3" />
+
+              {/* Big Tabular Counter Display (Clickable for Direct Edit) */}
+              <button
+                type="button"
+                onClick={() => setDirectEditOpen(true)}
+                className="group inline-flex items-baseline justify-center gap-2 my-2 px-6 py-2 rounded-2xl hover:bg-[#EFE5D3]/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83B2B]"
+                title="點擊可直接輸入人數"
+              >
+                <span className="text-sm text-[#6A5144] font-bold">共</span>
+                <span
+                  id="total-count-display"
+                  className={`storybook-font text-7xl sm:text-8xl font-extrabold text-[#B83B2B] tabular-nums transition-transform duration-150 tracking-tight ${
+                    counterBump ? 'scale-105' : 'scale-100'
+                  }`}
+                >
+                  {total}
+                </span>
+                <span className="text-lg text-[#2B211C] font-bold">位</span>
+                <PenLine className="w-4 h-4 text-[#6A5144] opacity-0 group-hover:opacity-100 transition-opacity ml-1" />
+              </button>
+            </div>
+
+            {/* Tactile Counter Adjuster Controls */}
+            <div className="mt-5 pt-5 border-t border-[#DFCFB7] relative z-10">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {/* Minus Column */}
+                <div className="flex flex-col gap-2.5">
+                  <button
+                    id="minus-10-btn"
+                    type="button"
+                    onClick={() => adjustCount(-10)}
+                    className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[#DFCFB7] bg-[#F6EFE2] text-[#2B211C] hover:bg-[#EFE5D3] active:scale-[0.98] font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>減少</span>
+                    <span className="tabular-nums">-10</span>
+                  </button>
+                  <button
+                    id="minus-1-btn"
+                    type="button"
+                    onClick={() => adjustCount(-1)}
+                    className="min-h-[52px] py-3 px-4 rounded-xl bg-[#EFE5D3] border border-[#DFCFB7] text-[#2B211C] hover:bg-[#E4D5BC] active:scale-[0.98] font-bold text-lg transition-all flex items-center justify-center cursor-pointer"
+                    title="減少 1 位"
+                    aria-label="減少 1 位"
+                  >
+                    <Minus className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Plus Column */}
+                <div className="flex flex-col gap-2.5">
+                  <button
+                    id="plus-10-btn"
+                    type="button"
+                    onClick={() => adjustCount(10)}
+                    className="min-h-[44px] py-2.5 px-4 rounded-xl bg-[#D59233]/18 text-[#2B211C] hover:bg-[#D59233]/28 active:scale-[0.98] font-bold text-xs border border-[#D59233]/50 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>增加</span>
+                    <span className="tabular-nums">+10</span>
+                  </button>
+                  <button
+                    id="plus-1-btn"
+                    type="button"
+                    onClick={() => adjustCount(1)}
+                    className="min-h-[52px] py-3 px-4 rounded-xl bg-[#B83B2B] text-white hover:bg-[#9E3122] active:scale-[0.98] font-bold text-lg shadow-sm transition-all flex items-center justify-center cursor-pointer"
+                    title="增加 1 位"
+                    aria-label="增加 1 位"
+                  >
+                    <Plus className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
-            ) : (
-              <ChipmunkVector onClick={pokeMascot} isJumping={isJumping} />
-            )}
-          </div>
 
-          <p
-            id="card-period-display"
-            className="text-[#8D5B4C] tracking-widest uppercase text-[10px] font-extrabold mb-1"
-          >
-            統計期間：{periodString}
-          </p>
-          <h2 className="font-extrabold text-xl text-[#3D342E] tracking-wide flex items-center gap-1.5 justify-center">
-            <span>本週支持心理數量</span>
-          </h2>
-
-          {/* Big Cute Counter Result Display (Clickable for Direct Edit) */}
-          <div
-            onClick={() => setDirectEditOpen(true)}
-            className="group flex items-baseline justify-center gap-1.5 my-4 relative cursor-pointer select-none px-4 py-2 rounded-2xl hover:bg-[#F3F6FA]/80 transition-colors"
-            title="點選可直接用鍵盤修改人數"
-          >
-            <span className="text-xs text-[#8D5B4C] mr-1.5 font-bold">共</span>
-            <span
-              id="total-count-display"
-              className={`cute-font text-8xl font-black text-[#FFB5B5] transition-transform duration-200 select-none tracking-tight ${
-                counterBump ? 'scale-110' : 'scale-100'
-              }`}
-              style={{
-                color: '#FFB5B5',
-                textShadow: '0 4px 14px rgba(255,181,181,0.25)',
-              }}
-            >
-              {total}
-            </span>
-            <span className="text-lg text-[#3D342E] font-extrabold ml-1.5">位</span>
-
-            <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-[10px] text-[#8D5B4C] font-semibold flex items-center gap-0.5 transition-opacity bg-white px-2 py-0.5 rounded-full border border-[#E3EDF7] shadow-xs">
-              <PenLine className="w-2.5 h-2.5" /> 點擊直接輸入
-            </span>
-          </div>
-        </section>
-
-        {/* Dynamic Counter Adjuster Control Panel (Bubble Styled) */}
-        <section className="bg-white rounded-[2rem] p-6 mb-5 border-2 border-[#E3EDF7] balloon-shadow relative overflow-hidden">
-          <div className="absolute -right-10 -bottom-10 w-24 h-24 bg-[#B5E2FF]/10 rounded-full pointer-events-none" />
-
-          <h3 className="text-[11px] font-black text-[#8D5B4C] text-center mb-4 tracking-widest uppercase flex items-center justify-center gap-1.5">
-            <span>🎈</span> 繽紛氣球加減器 <span>🎈</span>
-          </h3>
-
-          <div className="grid grid-cols-2 gap-3.5">
-            {/* Minus Column */}
-            <div className="flex flex-col gap-2.5">
-              <button
-                id="minus-10-btn"
-                type="button"
-                onClick={() => adjustCount(-10)}
-                className="py-3 px-4 rounded-2xl border-2 border-[#E3EDF7] bg-[#F5F8FC] text-[#3D342E] hover:bg-[#E3EDF7]/60 active:scale-95 font-bold text-xs transition-all flex items-center justify-center gap-1 shadow-xs"
-              >
-                <span className="text-[10px] opacity-70">減少</span> -10
-              </button>
-              <button
-                id="minus-1-btn"
-                type="button"
-                onClick={() => adjustCount(-1)}
-                className="py-3.5 px-4 rounded-2xl bg-[#E3EDF7] border border-[#E3EDF7] text-[#3D342E] hover:bg-[#d6e3f0] active:scale-95 font-black text-xl transition-all flex items-center justify-center shadow-xs"
-                title="減少 1 位"
-              >
-                <Minus className="w-4 h-4" />
-              </button>
+              {/* Secondary Counter Tools */}
+              <div className="mt-4 flex items-center justify-center gap-4">
+                <button
+                  id="direct-edit-btn"
+                  type="button"
+                  onClick={() => setDirectEditOpen(true)}
+                  className="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-[#6A5144] hover:text-[#2B211C] hover:bg-[#EFE5D3] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <PenLine className="w-3.5 h-3.5" /> 輸入數字
+                </button>
+                <span className="text-[#DFCFB7]" aria-hidden="true">|</span>
+                <button
+                  id="reset-count-btn"
+                  type="button"
+                  onClick={handleResetClick}
+                  className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    confirmReset
+                      ? 'bg-[#B83B2B] text-white'
+                      : 'text-[#6A5144] hover:text-[#B83B2B] hover:bg-[#EFE5D3]'
+                  }`}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  {confirmReset ? '再次點擊確認歸零' : '重設歸零'}
+                </button>
+              </div>
             </div>
+          </section>
 
-            {/* Plus Column */}
-            <div className="flex flex-col gap-2.5">
+          {/* RIGHT COLUMN: Period Selector, Copy Output & Share Tools */}
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            {/* Date Period Selector Card */}
+            <section className="gouache-card rounded-3xl p-5 sm:p-6 border border-[#DFCFB7]">
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <h2 className="text-sm font-bold text-[#2B211C] flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-[#B83B2B]" />
+                  <span>選擇統計日期區間</span>
+                </h2>
+                <div className="flex items-center gap-1 p-1 bg-[#EFE5D3] rounded-lg border border-[#DFCFB7]">
+                  <button
+                    type="button"
+                    onClick={setThisWeek}
+                    className="min-h-[32px] px-2.5 py-1 text-xs bg-[#FFFDF7] hover:bg-white text-[#2B211C] rounded-md font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    本週
+                  </button>
+                  <button
+                    type="button"
+                    onClick={setLastWeek}
+                    className="min-h-[32px] px-2.5 py-1 text-xs hover:bg-[#FFFDF7] text-[#6A5144] hover:text-[#2B211C] rounded-md font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    上週
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-7 items-center gap-1.5">
+                {/* Start Date */}
+                <div className="col-span-3 relative min-h-[44px] bg-[#F6EFE2] hover:bg-[#EFE5D3] rounded-xl py-2.5 px-3 border border-[#DFCFB7] flex items-center justify-between transition-colors">
+                  <span id="start-date-label" className="text-xs font-bold text-[#2B211C] tabular-nums">
+                    {getDisplayStartDate()}
+                  </span>
+                  <Calendar className="w-3.5 h-3.5 text-[#B83B2B] shrink-0" />
+                  <input
+                    type="date"
+                    id="start-date-input"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                    title="選擇開始日期"
+                  />
+                </div>
+
+                <span className="col-span-1 text-center text-xs text-[#6A5144] font-bold">
+                  至
+                </span>
+
+                {/* End Date */}
+                <div className="col-span-3 relative min-h-[44px] bg-[#F6EFE2] hover:bg-[#EFE5D3] rounded-xl py-2.5 px-3 border border-[#DFCFB7] flex items-center justify-between transition-colors">
+                  <span id="end-date-label" className="text-xs font-bold text-[#2B211C] tabular-nums">
+                    {getDisplayEndDate()}
+                  </span>
+                  <Calendar className="w-3.5 h-3.5 text-[#B83B2B] shrink-0" />
+                  <input
+                    type="date"
+                    id="end-date-input"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                    title="選擇結束日期"
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* Copy Text & Share Card Panel */}
+            <section className="gouache-card rounded-3xl p-5 sm:p-6 border border-[#DFCFB7] flex flex-col gap-3.5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-[#2B211C] flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#4E6E52]" />
+                  <span>紀錄彙整與分享</span>
+                </h2>
+              </div>
+
+              {/* Clean Live Text Preview matching requested copy format */}
+              <div className="p-3.5 rounded-xl bg-[#F6EFE2] border border-[#DFCFB7] text-xs text-[#2B211C] leading-relaxed font-medium whitespace-pre-line select-all">
+                {copyTextPreview}
+              </div>
+
               <button
-                id="plus-10-btn"
+                id="copy-text-btn"
                 type="button"
-                onClick={() => adjustCount(10)}
-                className="py-3 px-4 rounded-2xl bg-[#FFB5B5]/20 text-[#8D5B4C] hover:bg-[#FFB5B5]/30 active:scale-95 font-bold text-xs border border-[#FFB5B5]/40 transition-all flex items-center justify-center gap-1 shadow-xs"
+                onClick={copyToClipboard}
+                className="w-full min-h-[48px] py-3 px-4 rounded-xl text-sm font-bold bg-[#FFFDF7] border-2 border-[#B83B2B] text-[#B83B2B] hover:bg-[#B83B2B]/8 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span className="text-[10px] opacity-70">增加</span> +10
+                <Copy className="w-4 h-4" />
+                <span>一鍵複製統計文字</span>
               </button>
+
               <button
-                id="plus-1-btn"
+                id="generate-card-btn"
                 type="button"
-                onClick={() => adjustCount(1)}
-                className="py-3.5 px-4 rounded-2xl text-white active:scale-95 font-black text-xl shadow-md transition-all flex items-center justify-center hover:opacity-95"
-                style={{ backgroundColor: '#FFB5B5' }}
-                title="增加 1 位"
+                onClick={generateShareCard}
+                className="w-full min-h-[50px] py-3.5 px-4 rounded-xl text-sm font-bold bg-[#B83B2B] text-white shadow-sm hover:bg-[#9E3122] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-white" />
+                <BookOpen className="w-4 h-4 text-[#F3D99B]" />
+                <span>生成水粉童話分享卡</span>
               </button>
-            </div>
-          </div>
 
-          <div className="mt-4 flex items-center justify-center gap-3">
-            <button
-              id="direct-edit-btn"
-              type="button"
-              onClick={() => setDirectEditOpen(true)}
-              className="text-[10px] font-bold text-[#8D5B4C] hover:text-[#3D342E] transition-colors py-1.5 px-3.5 rounded-full bg-[#F3F6FA] hover:bg-[#E3EDF7] flex items-center gap-1"
-            >
-              <PenLine className="w-3 h-3" /> 輸入數字
-            </button>
-            <button
-              id="reset-count-btn"
-              type="button"
-              onClick={resetCount}
-              className="text-[10px] font-bold text-[#8D5B4C] hover:text-[#3D342E] transition-colors py-1.5 px-3.5 rounded-full bg-[#F3F6FA] hover:bg-[#E3EDF7] flex items-center gap-1"
-            >
-              <RotateCcw className="w-3 h-3" /> 重設歸零
-            </button>
-          </div>
-        </section>
+              <div className="pt-2 border-t border-[#DFCFB7] flex flex-col gap-2.5">
+                <PWAInstallButton variant="full" />
 
-        {/* Action Buttons (Copy, Generate Share Card, Desktop Icon, PWA Install) */}
-        <div className="flex flex-col gap-3">
-          <PWAInstallButton variant="full" />
-          <button
-            id="desktop-icon-action-btn"
-            type="button"
-            onClick={() => setDesktopIconModalOpen(true)}
-            className="w-full py-3.5 rounded-2xl text-sm font-bold tracking-wide bg-[#F3F6FA] hover:bg-[#E3EDF7] border-2 border-[#B5E2FF] text-[#3D342E] shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <span>🐱</span> 氣球貓咪桌面圖示專區 (高清 PNG / 向量 SVG 下載)
-          </button>
-          <button
-            id="copy-text-btn"
-            type="button"
-            onClick={copyToClipboard}
-            className="w-full py-3.5 rounded-2xl text-sm font-bold tracking-wide bg-white border-2 border-[#FFB5B5] text-[#8D5B4C] shadow-sm hover:bg-[#FFB5B5]/10 active:scale-95 transition-all duration-150 flex items-center justify-center gap-2"
-          >
-            <Copy className="w-4 h-4 text-[#FFB5B5]" /> 一鍵複製文字 (帶可愛 Emoji)
-          </button>
-          <button
-            id="generate-card-btn"
-            type="button"
-            onClick={generateShareCard}
-            className="w-full py-4 rounded-2xl text-sm font-extrabold tracking-wide bg-[#8D5B4C] text-white shadow-lg hover:bg-opacity-90 active:scale-95 transition-all duration-150 flex items-center justify-center gap-2"
-          >
-            <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" /> 生成氣球分享卡片 (長按儲存)
-          </button>
+                <button
+                  id="desktop-icon-action-btn"
+                  type="button"
+                  onClick={() => setDesktopIconModalOpen(true)}
+                  className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-bold bg-[#F6EFE2] hover:bg-[#EFE5D3] border border-[#DFCFB7] text-[#2B211C] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <ImageIcon className="w-4 h-4 text-[#D59233]" />
+                  <span>桌面圖示下載專區 (PNG / SVG)</span>
+                </button>
+              </div>
+            </section>
+          </div>
         </div>
 
-        {/* Warm footer note */}
-        <p className="text-center text-[10px] text-[#8D5B4C]/70 mt-6 font-semibold flex items-center justify-center gap-1">
-          <HeartHandshake className="w-3 h-3 text-[#FFB5B5]" /> 為每一個需要傾聽的心靈，送上最溫柔的氣球
-        </p>
+        {/* Quiet Footer Note */}
+        <footer className="mt-8 pt-5 border-t border-[#DFCFB7] flex items-center justify-center gap-2 text-xs text-[#6A5144] font-medium">
+          <HeartHandshake className="w-3.5 h-3.5 text-[#B83B2B]" />
+          <span>為每一個需要傾聽的心靈，留下一盞溫暖的閱讀燈火</span>
+        </footer>
       </main>
 
       {/* Hidden Card Wrapper for html2canvas to screenshot */}
@@ -613,6 +660,7 @@ export default function App() {
           cardRef={cardRef}
           total={total}
           periodText={periodString}
+          mascot={mascot}
         />
       </div>
 
@@ -622,7 +670,7 @@ export default function App() {
         isLoading={shareModalLoading}
         imageUrl={shareImageUrl}
         onClose={() => setShareModalOpen(false)}
-        onToast={(msg) => showToast(msg, '✨')}
+        onToast={(msg) => showToast(msg, '📖')}
       />
 
       {/* Direct Edit Modal */}
@@ -632,7 +680,7 @@ export default function App() {
         onClose={() => setDirectEditOpen(false)}
         onConfirm={(val) => {
           setTotal(val);
-          showToast(`已更新為 ${val} 位！`, '✏️');
+          showToast(`已更新為 ${val} 位`, '✏️');
         }}
       />
 
@@ -640,7 +688,7 @@ export default function App() {
       <DesktopIconModal
         isOpen={desktopIconModalOpen}
         onClose={() => setDesktopIconModalOpen(false)}
-        onToast={(msg) => showToast(msg, '🎈')}
+        onToast={(msg) => showToast(msg, '🖼️')}
       />
 
       {/* Offline Status Connectivity Banner */}

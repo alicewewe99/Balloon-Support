@@ -5,9 +5,7 @@ import {
   Smartphone,
   Monitor,
   Sparkles,
-  Check,
   Share2,
-  ExternalLink,
 } from 'lucide-react';
 import { CatDesktopIcon } from './CatDesktopIcon';
 
@@ -42,7 +40,7 @@ export function DesktopIconModal({
         a.click();
         document.body.removeChild(a);
         setDownloadingSize(null);
-        onToast(`🎈 已成功下載 ${size}x${size} 高清桌面圖示！`);
+        onToast(`已成功下載 ${size}x${size} 高清桌面圖示`);
         return;
       }
 
@@ -73,7 +71,7 @@ export function DesktopIconModal({
           document.body.removeChild(a);
           URL.revokeObjectURL(blobURL);
           setDownloadingSize(null);
-          onToast(`🎈 已成功下載 ${size}x${size} 高清桌面圖示！`);
+          onToast(`已成功下載 ${size}x${size} 高清桌面圖示`);
         }, 'image/png');
       };
 
@@ -81,14 +79,13 @@ export function DesktopIconModal({
     } catch (err) {
       console.error(err);
       setDownloadingSize(null);
-      // Fallback: direct svg download
       const a = document.createElement('a');
       a.href = '/cat-icon.svg';
       a.download = 'cat-desktop-icon.svg';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      onToast('已下載向量圖示檔案！');
+      onToast('已下載向量圖示檔案');
     }
   };
 
@@ -99,59 +96,58 @@ export function DesktopIconModal({
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    onToast('🎈 已成功下載 SVG 向量原檔！');
+    onToast('已成功下載 SVG 向量原檔');
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#3D342E]/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-[#2B211C]/70 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[2.5rem] max-w-md w-full p-6 border-2 border-[#E3EDF7] text-center overflow-hidden flex flex-col max-h-[92vh] shadow-2xl relative"
+        className="gouache-card rounded-3xl max-w-md w-full p-6 border-2 border-[#D59233]/60 text-center overflow-hidden flex flex-col max-h-[92vh] shadow-2xl relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex justify-between items-center pb-3 border-b border-[#E3EDF7] mb-4">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#FFB5B5]/20 border border-[#FFB5B5]/30 flex items-center justify-center text-base shadow-xs">
-              <span>🐱</span>
-            </div>
-            <div className="text-left">
-              <h3 className="text-xs font-bold text-[#3D342E] flex items-center gap-1.5">
-                氣球小貓 桌面圖示專區
-              </h3>
-              <p className="text-[9px] text-[#8D5B4C] font-semibold">
-                依據您上傳的圖片 1:1 打造的高清桌面圖示
-              </p>
-            </div>
+        <div className="flex justify-between items-center pb-3 border-b border-[#DFCFB7] mb-4">
+          <div className="text-left">
+            <h3 className="text-sm font-bold text-[#2B211C]">
+              桌面圖示下載專區
+            </h3>
+            <p className="text-[11px] text-[#6A5144] font-medium">
+              高清 PWA 桌面 Icon · 支援 PNG 與向量 SVG
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full bg-[#F3F6FA] text-[#8D5B4C] hover:text-[#3D342E] hover:bg-[#E3EDF7] flex items-center justify-center transition-colors"
+            className="min-h-[40px] min-w-[40px] rounded-xl bg-[#EFE5D3] text-[#6A5144] hover:text-[#2B211C] hover:bg-[#DFCFB7]/70 flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="關閉"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex bg-[#F3F6FA] p-1 rounded-xl mb-4 border border-[#E3EDF7]">
+        <div className="flex bg-[#EFE5D3] p-1 rounded-xl mb-4 border border-[#DFCFB7]">
           <button
+            type="button"
             onClick={() => setActiveTab('preview')}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-h-[40px] py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'preview'
-                ? 'bg-white text-[#8D5B4C] shadow-xs'
-                : 'text-[#8D5B4C]/70 hover:text-[#8D5B4C]'
+                ? 'bg-[#FFFDF7] text-[#B83B2B] shadow-xs'
+                : 'text-[#6A5144] hover:text-[#2B211C]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" /> 圖示預覽與下載
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('install')}
-            className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-h-[40px] py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'install'
-                ? 'bg-white text-[#8D5B4C] shadow-xs'
-                : 'text-[#8D5B4C]/70 hover:text-[#8D5B4C]'
+                ? 'bg-[#FFFDF7] text-[#B83B2B] shadow-xs'
+                : 'text-[#6A5144] hover:text-[#2B211C]'
             }`}
           >
             <Smartphone className="w-3.5 h-3.5" /> 加到手機/電腦桌面
@@ -163,39 +159,35 @@ export function DesktopIconModal({
           {activeTab === 'preview' ? (
             <>
               {/* Realistic App Icon Display */}
-              <div className="p-6 bg-gradient-to-b from-[#F3F6FA] to-white rounded-3xl border border-[#E3EDF7] flex flex-col items-center shadow-xs">
-                {/* Desktop Icon Realistic Mockup */}
+              <div className="p-6 bg-[#F6EFE2] rounded-2xl border border-[#DFCFB7] flex flex-col items-center">
                 <div className="relative group">
-                  <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-2xl border border-white/60 ring-4 ring-[#FFB5B5]/25 group-hover:scale-105 transition-transform duration-300">
+                  <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#FFFDF7] ring-2 ring-[#D59233]/40 group-hover:scale-105 transition-transform duration-300">
                     <CatDesktopIcon size={144} />
                   </div>
-                  <span className="absolute -bottom-2 -right-2 bg-white text-[10px] font-bold text-[#8D5B4C] px-2 py-0.5 rounded-full border border-[#E3EDF7] shadow-sm flex items-center gap-1">
-                    <span>❤️</span> 512px
-                  </span>
                 </div>
 
-                <h4 className="mt-3 text-xs font-black text-[#3D342E]">
-                  心理支持統計 App
+                <h4 className="mt-3 text-xs font-bold text-[#2B211C]">
+                  心理支持統計 App · 512 × 512 px
                 </h4>
-                <p className="text-[10px] text-[#8D5B4C] mt-0.5 font-medium">
-                  手握氣球的小虎斑貓咪，每天給您溫暖元氣！
+                <p className="text-[11px] text-[#6A5144] mt-0.5 font-medium">
+                  已配置於 PWA 主畫面與瀏覽器分頁圖示
                 </p>
 
                 {/* Simulated Dock / Home screen preview */}
-                <div className="mt-4 pt-3 border-t border-[#E3EDF7] w-full flex items-center justify-center gap-3 opacity-90">
+                <div className="mt-4 pt-3 border-t border-[#DFCFB7] w-full flex items-center justify-center gap-4">
                   <div className="flex flex-col items-center">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-md border border-[#E3EDF7]">
+                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm border border-[#DFCFB7]">
                       <CatDesktopIcon size={40} />
                     </div>
-                    <span className="text-[8px] text-[#8D5B4C] mt-1 font-semibold">
+                    <span className="text-[10px] text-[#6A5144] mt-1 font-medium">
                       主畫面
                     </span>
                   </div>
                   <div className="flex flex-col items-center">
-                    <div className="w-7 h-7 rounded-lg overflow-hidden shadow-sm border border-[#E3EDF7]">
+                    <div className="w-7 h-7 rounded-lg overflow-hidden shadow-xs border border-[#DFCFB7]">
                       <CatDesktopIcon size={28} />
                     </div>
-                    <span className="text-[8px] text-[#8D5B4C] mt-1 font-semibold">
+                    <span className="text-[10px] text-[#6A5144] mt-1 font-medium">
                       分頁圖示
                     </span>
                   </div>
@@ -203,56 +195,48 @@ export function DesktopIconModal({
               </div>
 
               {/* Download Buttons in Multiple Formats */}
-              <div className="space-y-2 text-left">
-                <p className="text-[11px] font-bold text-[#3D342E] flex items-center gap-1">
-                  <Download className="w-3.5 h-3.5 text-[#FFB5B5]" /> 下載桌面圖示檔案
+              <div className="space-y-2.5 text-left">
+                <p className="text-xs font-bold text-[#2B211C] flex items-center gap-1.5">
+                  <Download className="w-3.5 h-3.5 text-[#B83B2B]" /> 下載桌面圖示檔案
                 </p>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
+                    type="button"
                     onClick={() => handleDownloadPNG(512)}
                     disabled={downloadingSize !== null}
-                    className="py-2.5 px-3 rounded-xl bg-[#8D5B4C] text-white hover:bg-opacity-95 active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                    className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#B83B2B] text-white hover:bg-[#9E3122] active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap"
                   >
-                    {downloadingSize === 512 ? (
-                      <span className="animate-spin text-xs">⏳</span>
-                    ) : (
-                      <Download className="w-3.5 h-3.5 text-amber-300" />
-                    )}
-                    512x512 高清 PNG
+                    <Download className="w-3.5 h-3.5 text-[#F3D99B]" />
+                    {downloadingSize === 512 ? '準備中...' : '512x512 高清 PNG'}
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => handleDownloadPNG(256)}
                     disabled={downloadingSize !== null}
-                    className="py-2.5 px-3 rounded-xl bg-[#F3F6FA] border border-[#B5E2FF] text-[#3D342E] hover:bg-[#E3EDF7] active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                    className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#EFE5D3] border border-[#D59233]/60 text-[#2B211C] hover:bg-[#E7D8BE] active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
-                    {downloadingSize === 256 ? (
-                      <span className="animate-spin text-xs">⏳</span>
-                    ) : (
-                      <Download className="w-3.5 h-3.5 text-[#8D5B4C]" />
-                    )}
-                    256x256 標準 PNG
+                    <Download className="w-3.5 h-3.5 text-[#B83B2B]" />
+                    {downloadingSize === 256 ? '準備中...' : '256x256 標準 PNG'}
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => handleDownloadPNG(128)}
                     disabled={downloadingSize !== null}
-                    className="py-2 px-3 rounded-xl bg-[#F3F6FA] border border-[#E3EDF7] text-[#3D342E] hover:bg-[#E3EDF7] active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                    className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#F6EFE2] border border-[#DFCFB7] text-[#2B211C] hover:bg-[#EFE5D3] active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
-                    {downloadingSize === 128 ? (
-                      <span className="animate-spin text-xs">⏳</span>
-                    ) : (
-                      <Download className="w-3 h-3 text-[#8D5B4C]" />
-                    )}
-                    128x128 圖示 PNG
+                    <Download className="w-3.5 h-3.5 text-[#6A5144]" />
+                    {downloadingSize === 128 ? '準備中...' : '128x128 圖示 PNG'}
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleDownloadSVG}
-                    className="py-2 px-3 rounded-xl bg-[#FFB5B5]/20 border border-[#FFB5B5]/40 text-[#8D5B4C] hover:bg-[#FFB5B5]/30 active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                    className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#B83B2B]/10 border border-[#B83B2B]/35 text-[#B83B2B] hover:bg-[#B83B2B]/15 active:scale-95 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
-                    <Download className="w-3 h-3 text-[#8D5B4C]" />
+                    <Download className="w-3.5 h-3.5 text-[#B83B2B]" />
                     SVG 向量無損檔
                   </button>
                 </div>
@@ -261,53 +245,44 @@ export function DesktopIconModal({
           ) : (
             /* Install Guides */
             <div className="space-y-3 text-left">
-              {/* iPhone / iOS Guide */}
-              <div className="p-3.5 bg-[#F3F6FA] rounded-2xl border border-[#E3EDF7]">
-                <h5 className="text-xs font-bold text-[#3D342E] flex items-center gap-1.5 mb-1.5">
-                  <Smartphone className="w-3.5 h-3.5 text-[#FFB5B5]" /> iPhone / iPad
-                  (Safari)
+              <div className="p-3.5 bg-[#F6EFE2] rounded-2xl border border-[#DFCFB7]">
+                <h5 className="text-xs font-bold text-[#2B211C] flex items-center gap-1.5 mb-1.5">
+                  <Smartphone className="w-3.5 h-3.5 text-[#B83B2B]" /> iPhone / iPad (Safari)
                 </h5>
-                <ol className="text-[11px] text-[#8D5B4C] space-y-1 list-decimal list-inside font-medium">
+                <ol className="text-[11px] text-[#6A5144] space-y-1 list-decimal list-inside font-medium">
                   <li>
-                    點擊瀏覽器底部的 <Share2 className="w-3 h-3 inline text-blue-500" />{' '}
+                    點擊瀏覽器底部的 <Share2 className="w-3 h-3 inline text-[#B83B2B]" />{' '}
                     <b>「分享」</b> 按鈕
                   </li>
                   <li>
                     向下滾動並點選 <b>「加入主畫面」</b>
                   </li>
-                  <li>
-                    點擊右上角「新增」，這隻可愛氣球貓咪就會出現在手機桌面！
-                  </li>
+                  <li>點擊右上角「新增」，桌面即會出現專屬圖示</li>
                 </ol>
               </div>
 
-              {/* Android / Chrome Guide */}
-              <div className="p-3.5 bg-[#F3F6FA] rounded-2xl border border-[#E3EDF7]">
-                <h5 className="text-xs font-bold text-[#3D342E] flex items-center gap-1.5 mb-1.5">
-                  <Smartphone className="w-3.5 h-3.5 text-emerald-500" /> Android
-                  (Chrome)
+              <div className="p-3.5 bg-[#F6EFE2] rounded-2xl border border-[#DFCFB7]">
+                <h5 className="text-xs font-bold text-[#2B211C] flex items-center gap-1.5 mb-1.5">
+                  <Smartphone className="w-3.5 h-3.5 text-[#4E6E52]" /> Android (Chrome)
                 </h5>
-                <ol className="text-[11px] text-[#8D5B4C] space-y-1 list-decimal list-inside font-medium">
+                <ol className="text-[11px] text-[#6A5144] space-y-1 list-decimal list-inside font-medium">
                   <li>點擊右上角「三個點選單」圖示</li>
                   <li>
                     選擇 <b>「安裝應用程式」</b> 或 <b>「加到主畫面」</b>
                   </li>
-                  <li>確認後即自動在桌面生成獨立小貓圖示</li>
+                  <li>確認後即自動在桌面生成獨立應用程式圖示</li>
                 </ol>
               </div>
 
-              {/* Windows / Mac PC Guide */}
-              <div className="p-3.5 bg-[#F3F6FA] rounded-2xl border border-[#E3EDF7]">
-                <h5 className="text-xs font-bold text-[#3D342E] flex items-center gap-1.5 mb-1.5">
-                  <Monitor className="w-3.5 h-3.5 text-[#B5E2FF]" /> Windows / Mac 電腦
-                  (Chrome / Edge)
+              <div className="p-3.5 bg-[#F6EFE2] rounded-2xl border border-[#DFCFB7]">
+                <h5 className="text-xs font-bold text-[#2B211C] flex items-center gap-1.5 mb-1.5">
+                  <Monitor className="w-3.5 h-3.5 text-[#D59233]" /> Windows / Mac 電腦 (Chrome / Edge)
                 </h5>
-                <ol className="text-[11px] text-[#8D5B4C] space-y-1 list-decimal list-inside font-medium">
+                <ol className="text-[11px] text-[#6A5144] space-y-1 list-decimal list-inside font-medium">
                   <li>
-                    點選網址列最右側出現的 <b>「安裝」圖示</b>（或選單中的「安裝
-                    心理支持統計」）
+                    點選網址列最右側出現的 <b>「安裝」圖示</b>（或選單中的「安裝 心理支持統計」）
                   </li>
-                  <li>即可在電腦桌面或 Dock 建立專屬氣球貓咪捷徑！</li>
+                  <li>即可在電腦桌面或 Dock 建立獨立應用程式捷徑</li>
                 </ol>
               </div>
             </div>
@@ -315,10 +290,11 @@ export function DesktopIconModal({
         </div>
 
         {/* Footer */}
-        <div className="mt-4 pt-3 border-t border-[#E3EDF7]">
+        <div className="mt-4 pt-3 border-t border-[#DFCFB7]">
           <button
+            type="button"
             onClick={onClose}
-            className="w-full py-2.5 bg-[#F3F6FA] hover:bg-[#E3EDF7] text-[#8D5B4C] rounded-2xl text-xs font-bold transition-colors"
+            className="w-full min-h-[44px] py-2.5 bg-[#EFE5D3] hover:bg-[#DFCFB7]/80 text-[#2B211C] rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
             關閉視窗
           </button>

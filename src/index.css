@@ -2,37 +2,46 @@
 
 @layer base {
   :root {
-    --balloon-bg: #F3F6FA;
-    --balloon-card: #FFFFFF;
-    --balloon-pink: #FFB5B5;
-    --balloon-blue: #B5E2FF;
-    --balloon-yellow: #FFECA3;
-    --balloon-green: #C1E9C1;
-    --balloon-purple: #D9C1F2;
-    --balloon-brown: #8D5B4C;
-    --balloon-dark: #3D342E;
-    --balloon-border: #E3EDF7;
+    --folk-paper: #F6EFE2;
+    --folk-paper-card: #FFFDF7;
+    --folk-paper-warm: #EFE5D3;
+    --folk-red: #B83B2B;
+    --folk-red-soft: #D6604D;
+    --folk-ochre: #D59233;
+    --folk-ochre-light: #F3D99B;
+    --folk-sage: #4E6E52;
+    --folk-ink: #2B211C;
+    --folk-ink-muted: #6A5144;
+    --folk-border: #DFCFB7;
   }
 
   body {
-    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #F3F6FA;
-    color: #3D342E;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F6EFE2;
+    color: #2B211C;
     -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
   }
 }
 
-.cute-font {
-  font-family: 'Fredoka', 'Noto Sans TC', cursive, sans-serif;
+.storybook-font {
+  font-family: 'Fraunces', 'Noto Sans TC', Georgia, serif;
 }
 
-.balloon-shadow {
-  box-shadow: 0 16px 36px -12px rgba(181, 226, 255, 0.5);
+/* Textured handmade gouache paper background */
+.gouache-paper-bg {
+  background-color: #F6EFE2;
+  background-image:
+    radial-gradient(at 15% 15%, rgba(213, 146, 51, 0.09) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, rgba(184, 59, 43, 0.07) 0px, transparent 55%),
+    radial-gradient(at 50% 88%, rgba(78, 110, 82, 0.07) 0px, transparent 50%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
-.card-soft-shadow {
-  box-shadow: 0 12px 28px -8px rgba(141, 91, 76, 0.08);
+.gouache-card {
+  background-color: #FFFDF7;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cardGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cardGrain)' opacity='0.028'/%3E%3C/svg%3E");
+  box-shadow: 0 12px 28px -12px rgba(43, 33, 28, 0.12), 0 2px 6px -1px rgba(184, 59, 43, 0.05);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -57,41 +66,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   width: auto;
 }
 
-/* 🎈 飄浮背景氣球動畫 */
-@keyframes balloon-drift {
-  0% {
-    transform: translateY(110vh) translateX(0) rotate(0deg) scale(0.9);
-    opacity: 0;
-  }
-  10% { opacity: 0.65; }
-  90% { opacity: 0.65; }
-  100% {
-    transform: translateY(-20vh) translateX(50px) rotate(15deg) scale(1.1);
-    opacity: 0;
-  }
+/* Gentle reading / storybook animations */
+@keyframes panda-bounce {
+  0%, 100% { transform: scale(1) translateY(0); }
+  30% { transform: scale(1.06, 0.94) translateY(0); }
+  55% { transform: scale(0.96, 1.05) translateY(-10px); }
+  75% { transform: scale(1.02, 0.98) translateY(0); }
 }
 
-.bg-balloon-particle {
-  position: fixed;
-  pointer-events: none;
-  z-index: 1;
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  animation: balloon-drift 16s linear infinite;
-}
-
-.bg-balloon-particle::after {
-  content: "";
-  position: absolute;
-  bottom: -5px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-bottom: 6px solid currentColor;
-  opacity: 0.8;
-}
-
-/* 🐿️ 動態搖擺與彈跳 */
 @keyframes tail-wag {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(12deg); }
@@ -109,16 +91,24 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   70% { transform: scale(1.04, 0.96) translateY(0); }
 }
 
-.animate-tail { 
-  animation: tail-wag 1.8s ease-in-out infinite; 
-  transform-origin: 20% 80%; 
+.animate-tail {
+  animation: tail-wag 1.8s ease-in-out infinite;
+  transform-origin: 20% 80%;
 }
 
-.animate-balloons { 
-  animation: balloon-sway 3.2s ease-in-out infinite; 
-  transform-origin: 50% 100%; 
+.animate-balloons {
+  animation: balloon-sway 3.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
 }
 
-.active-jump { 
-  animation: chipmunk-bounce 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; 
+.active-jump {
+  animation: panda-bounce 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tail,
+  .animate-balloons,
+  .active-jump {
+    animation: none;
+  }
 }
