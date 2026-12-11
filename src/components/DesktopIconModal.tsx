@@ -7,7 +7,7 @@ import {
   Sparkles,
   Share2,
 } from 'lucide-react';
-import { CatDesktopIcon } from './CatDesktopIcon';
+import pandaLedgerIconImg from '../assets/images/panda_ledger_icon_gouache_1796998070212.jpg';
 
 interface DesktopIconModalProps {
   isOpen: boolean;
@@ -22,10 +22,11 @@ export function DesktopIconModal({
 }: DesktopIconModalProps) {
   const [downloadingSize, setDownloadingSize] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'preview' | 'install'>('preview');
+  const [imgFailed, setImgFailed] = useState(false);
 
   if (!isOpen) return null;
 
-  // Convert SVG to PNG at target resolution or use pre-rendered files
+  // Render PNG at target resolution or download pre-rendered high-res PNGs
   const handleDownloadPNG = async (size: number) => {
     setDownloadingSize(size);
     try {
@@ -34,25 +35,18 @@ export function DesktopIconModal({
         const res = await fetch(fileUrl);
         const blob = await res.blob();
         const a = document.createElement('a');
-        a.download = `每週門診心理支持_桌面圖示_${size}x${size}.png`;
+        a.download = `每週門診心理支持_貓熊登記書籍桌面圖示_${size}x${size}.png`;
         a.href = URL.createObjectURL(blob);
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setDownloadingSize(null);
-        onToast(`已成功下載 ${size}x${size} 高清桌面圖示`);
+        onToast(`已成功下載 ${size}x${size} 貓熊登記書籍桌面圖示`);
         return;
       }
 
       const img = new Image();
       img.crossOrigin = 'anonymous';
-
-      // Load SVG from public URL
-      const svgRes = await fetch('/cat-icon.svg');
-      const svgText = await svgRes.text();
-      const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
-      const blobURL = URL.createObjectURL(svgBlob);
-
       img.onload = () => {
         const canvas = document.createElement('canvas');
         canvas.width = size;
@@ -64,39 +58,37 @@ export function DesktopIconModal({
         canvas.toBlob((blob) => {
           if (!blob) return;
           const a = document.createElement('a');
-          a.download = `每週門診心理支持_桌面圖示_${size}x${size}.png`;
+          a.download = `每週門診心理支持_貓熊登記書籍桌面圖示_${size}x${size}.png`;
           a.href = URL.createObjectURL(blob);
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(blobURL);
           setDownloadingSize(null);
-          onToast(`已成功下載 ${size}x${size} 高清桌面圖示`);
+          onToast(`已成功下載 ${size}x${size} 貓熊登記書籍桌面圖示`);
         }, 'image/png');
       };
 
-      img.src = blobURL;
+      img.onerror = () => {
+        setDownloadingSize(null);
+        handleDownloadSVG();
+      };
+
+      img.src = pandaLedgerIconImg;
     } catch (err) {
       console.error(err);
       setDownloadingSize(null);
-      const a = document.createElement('a');
-      a.href = '/cat-icon.svg';
-      a.download = 'cat-desktop-icon.svg';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      onToast('已下載向量圖示檔案');
+      handleDownloadSVG();
     }
   };
 
   const handleDownloadSVG = () => {
     const a = document.createElement('a');
-    a.href = '/cat-icon.svg';
-    a.download = '每週門診心理支持_桌面圖示.svg';
+    a.href = '/panda-icon.svg';
+    a.download = '每週門診心理支持_貓熊登記書籍桌面圖示.svg';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    onToast('已成功下載 SVG 向量原檔');
+    onToast('已成功下載 SVG 向量圖示檔');
   };
 
   return (
@@ -112,10 +104,10 @@ export function DesktopIconModal({
         <div className="flex justify-between items-center pb-3 border-b border-[#DFCFB7] mb-4">
           <div className="text-left">
             <h3 className="text-sm font-bold text-[#2B211C]">
-              桌面圖示下載專區
+              貓熊登記書籍 · 桌面圖示專區
             </h3>
             <p className="text-[11px] text-[#6A5144] font-medium">
-              高清 PWA 桌面 Icon · 支援 PNG 與向量 SVG
+              民俗圖案水粉童話 PWA Icon · 支援 PNG 與 SVG
             </p>
           </div>
           <button
@@ -161,8 +153,22 @@ export function DesktopIconModal({
               {/* Realistic App Icon Display */}
               <div className="p-6 bg-[#F6EFE2] rounded-2xl border border-[#DFCFB7] flex flex-col items-center">
                 <div className="relative group">
-                  <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#FFFDF7] ring-2 ring-[#D59233]/40 group-hover:scale-105 transition-transform duration-300">
-                    <CatDesktopIcon size={144} />
+                  <div className="w-36 h-36 rounded-[28px] overflow-hidden shadow-xl border-2 border-[#FFFDF7] ring-2 ring-[#D59233]/50 group-hover:scale-105 transition-transform duration-300 bg-[#FFFDF7]">
+                    {!imgFailed ? (
+                      <img
+                        src={pandaLedgerIconImg}
+                        alt="可愛卡通貓熊拿住書籍登記資料桌面圖示"
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgFailed(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src="/panda-icon.svg"
+                        alt="可愛卡通貓熊拿住書籍登記資料桌面圖示"
+                        className="w-full h-full object-cover"
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -170,22 +176,32 @@ export function DesktopIconModal({
                   心理支持統計 App · 512 × 512 px
                 </h4>
                 <p className="text-[11px] text-[#6A5144] mt-0.5 font-medium">
-                  已配置於 PWA 主畫面與瀏覽器分頁圖示
+                  可愛卡通貓熊捧著書籍與帳冊，認真登記每份心靈資料
                 </p>
 
                 {/* Simulated Dock / Home screen preview */}
                 <div className="mt-4 pt-3 border-t border-[#DFCFB7] w-full flex items-center justify-center gap-4">
                   <div className="flex flex-col items-center">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm border border-[#DFCFB7]">
-                      <CatDesktopIcon size={40} />
+                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm border border-[#DFCFB7] bg-[#FFFDF7]">
+                      <img
+                        src="/pwa-192x192.png"
+                        alt="主畫面圖示預覽"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     <span className="text-[10px] text-[#6A5144] mt-1 font-medium">
                       主畫面
                     </span>
                   </div>
                   <div className="flex flex-col items-center">
-                    <div className="w-7 h-7 rounded-lg overflow-hidden shadow-xs border border-[#DFCFB7]">
-                      <CatDesktopIcon size={28} />
+                    <div className="w-7 h-7 rounded-lg overflow-hidden shadow-xs border border-[#DFCFB7] bg-[#FFFDF7]">
+                      <img
+                        src="/favicon.svg"
+                        alt="分頁圖示預覽"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     <span className="text-[10px] text-[#6A5144] mt-1 font-medium">
                       分頁圖示
@@ -257,7 +273,7 @@ export function DesktopIconModal({
                   <li>
                     向下滾動並點選 <b>「加入主畫面」</b>
                   </li>
-                  <li>點擊右上角「新增」，桌面即會出現專屬圖示</li>
+                  <li>點擊右上角「新增」，桌面即會出現貓熊登記書籍圖示</li>
                 </ol>
               </div>
 
@@ -270,7 +286,7 @@ export function DesktopIconModal({
                   <li>
                     選擇 <b>「安裝應用程式」</b> 或 <b>「加到主畫面」</b>
                   </li>
-                  <li>確認後即自動在桌面生成獨立應用程式圖示</li>
+                  <li>確認後即自動在桌面生成貓熊登記書籍應用程式圖示</li>
                 </ol>
               </div>
 
@@ -282,7 +298,7 @@ export function DesktopIconModal({
                   <li>
                     點選網址列最右側出現的 <b>「安裝」圖示</b>（或選單中的「安裝 心理支持統計」）
                   </li>
-                  <li>即可在電腦桌面或 Dock 建立獨立應用程式捷徑</li>
+                  <li>即可在電腦桌面或 Dock 建立專屬貓熊登記書籍捷徑</li>
                 </ol>
               </div>
             </div>

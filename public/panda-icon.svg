@@ -1,0 +1,88 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="panda-squircle">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112" />
+    </clipPath>
+  </defs>
+  <g clipPath="url(#panda-squircle)">
+    <!-- Textured Paper Base -->
+    <rect width="512" height="512" fill="#F6EFE2" />
+    <rect x="18" y="18" width="476" height="476" rx="88" fill="#FFFDF7" stroke="#B83B2B" strokeWidth="10" />
+    <rect x="30" y="30" width="452" height="452" rx="76" fill="none" stroke="#D59233" strokeWidth="4" strokeDasharray="8 6" />
+
+    <!-- Folk Florals Corner Accents -->
+    <g fill="#4E6E52">
+      <path d="M56 112 C46 92 60 72 80 80 C76 98 66 108 56 112 Z" />
+      <path d="M456 112 C466 92 452 72 432 80 C436 98 446 108 456 112 Z" />
+      <path d="M56 400 C46 420 60 440 80 432 C76 414 66 404 56 400 Z" />
+      <path d="M456 400 C466 420 452 440 432 432 C436 414 446 404 456 400 Z" />
+    </g>
+    <circle cx="94" cy="84" r="14" fill="#B83B2B" />
+    <circle cx="94" cy="84" r="6" fill="#D59233" />
+    <circle cx="418" cy="84" r="14" fill="#B83B2B" />
+    <circle cx="418" cy="84" r="6" fill="#D59233" />
+    <circle cx="256" cy="64" r="12" fill="#D59233" />
+    <circle cx="256" cy="64" r="5" fill="#B83B2B" />
+
+    <!-- Panda Ears -->
+    <circle cx="176" cy="144" r="38" fill="#2B211C" />
+    <circle cx="336" cy="144" r="38" fill="#2B211C" />
+
+    <!-- Panda Torso & Folk Embroidered Vest -->
+    <ellipse cx="256" cy="364" rx="116" ry="104" fill="#FFFDF7" stroke="#2B211C" strokeWidth="6" />
+    <path d="M168 294 C168 416 218 446 256 446 C294 446 344 416 344 294 L306 276 L256 322 L206 276 Z" fill="#B83B2B" stroke="#2B211C" strokeWidth="5" />
+    <!-- Gold Folk Trim on Vest -->
+    <circle cx="212" cy="356" r="8" fill="#D59233" />
+    <circle cx="300" cy="356" r="8" fill="#D59233" />
+    <path d="M196 392 Q212 378 228 392" stroke="#D59233" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <path d="M284 392 Q300 378 316 392" stroke="#D59233" strokeWidth="4" fill="none" strokeLinecap="round" />
+
+    <!-- Panda Head -->
+    <ellipse cx="256" cy="214" rx="102" ry="88" fill="#FFFDF7" stroke="#2B211C" strokeWidth="6" />
+    <!-- Eye Patches -->
+    <ellipse cx="212" cy="212" rx="28" ry="22" transform="rotate(-18 212 212)" fill="#2B211C" />
+    <ellipse cx="300" cy="212" rx="28" ry="22" transform="rotate(18 300 212)" fill="#2B211C" />
+    <!-- Eyes -->
+    <circle cx="215" cy="210" r="8" fill="#FFFDF7" />
+    <circle cx="297" cy="210" r="8" fill="#FFFDF7" />
+    <circle cx="217" cy="208" r="3" fill="#2B211C" />
+    <circle cx="295" cy="208" r="3" fill="#2B211C" />
+    <!-- Rosy Folk Cheeks -->
+    <circle cx="182" cy="242" r="14" fill="#D6604D" opacity="0.45" />
+    <circle cx="330" cy="242" r="14" fill="#D6604D" opacity="0.45" />
+    <!-- Nose & Smile -->
+    <ellipse cx="256" cy="238" rx="14" ry="9" fill="#2B211C" />
+    <path d="M242 254 Q256 266 270 254" stroke="#2B211C" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+
+    <!-- Stack of Books Held on Left Arm -->
+    <g transform="translate(88, 286) rotate(-8)">
+      <rect x="0" y="0" width="126" height="32" rx="6" fill="#D59233" stroke="#2B211C" strokeWidth="4" />
+      <rect x="6" y="34" width="124" height="32" rx="6" fill="#4E6E52" stroke="#2B211C" strokeWidth="4" />
+      <rect x="2" y="68" width="128" height="34" rx="6" fill="#B83B2B" stroke="#2B211C" strokeWidth="4" />
+      <line x1="18" y1="8" x2="18" y2="24" stroke="#FFFDF7" strokeWidth="3" />
+      <line x1="24" y1="42" x2="24" y2="58" stroke="#FFFDF7" strokeWidth="3" />
+      <line x1="20" y1="76" x2="20" y2="94" stroke="#FFFDF7" strokeWidth="3" />
+    </g>
+
+    <!-- Open Ledger Notebook Held on Right -->
+    <g transform="translate(274, 344) rotate(8)">
+      <path d="M0 10 L76 0 L152 10 L146 96 L76 106 L6 96 Z" fill="#8D5B4C" stroke="#2B211C" strokeWidth="4" />
+      <path d="M8 14 L76 6 L76 96 L12 88 Z" fill="#FFFDF7" stroke="#2B211C" strokeWidth="3" />
+      <path d="M144 14 L76 6 L76 96 L140 88 Z" fill="#FFFDF7" stroke="#2B211C" strokeWidth="3" />
+      <!-- Ledger Lines -->
+      <line x1="22" y1="30" x2="64" y2="26" stroke="#D59233" strokeWidth="3" strokeLinecap="round" />
+      <line x1="22" y1="48" x2="64" y2="44" stroke="#B83B2B" strokeWidth="3" strokeLinecap="round" />
+      <line x1="22" y1="66" x2="64" y2="62" stroke="#4E6E52" strokeWidth="3" strokeLinecap="round" />
+      <line x1="88" y1="26" x2="130" y2="30" stroke="#D59233" strokeWidth="3" strokeLinecap="round" />
+      <line x1="88" y1="44" x2="130" y2="48" stroke="#6A5144" strokeWidth="3" strokeLinecap="round" />
+    </g>
+
+    <!-- Panda Paws & Brass Fountain Pen -->
+    <ellipse cx="148" cy="356" rx="22" ry="26" fill="#2B211C" />
+    <ellipse cx="364" cy="340" rx="22" ry="24" fill="#2B211C" />
+    <g transform="translate(362, 266) rotate(26)">
+      <rect x="0" y="0" width="14" height="86" rx="6" fill="#D59233" stroke="#2B211C" strokeWidth="3.5" />
+      <polygon points="1,86 13,86 7,104" fill="#2B211C" />
+    </g>
+  </g>
+</svg>
