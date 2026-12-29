@@ -1,7 +1,8 @@
 import React from 'react';
 import pandaGouacheImg from '../assets/images/panda_reading_gouache_1796997469867.jpg';
 import chipmunkWandImg from '../assets/images/chipmunk_wand_gouache_1796997792773.jpg';
-import { CatDesktopIcon } from './CatDesktopIcon';
+const CANDY_HOUSE_CAT_IMG =
+  '/assets/aistudio/B3B2302C-F67A-48F7-8929-1A96C7410E02_87f781d0.png';
 import { FolkCornerFloral, FolkDivider } from './FolkFloralDecor';
 
 interface ReportCardTemplateProps {
@@ -57,19 +58,25 @@ export function ReportCardTemplate({
           {/* Main Report display inside Card */}
           <div className="text-center my-2 flex flex-col items-center relative z-10">
             {/* Mascot Artwork */}
-            {mascot === 'cat' ? (
-              <div className="w-32 h-32 rounded-[20px] p-1 bg-[#FFFDF7] border-2 border-[#D59233]/70 shadow-sm my-1 overflow-hidden flex items-center justify-center">
-                <CatDesktopIcon size={118} />
-              </div>
-            ) : (
-              <div className="w-32 h-32 rounded-[20px] p-1 bg-[#FFFDF7] border-2 border-[#D59233]/70 shadow-sm my-1 overflow-hidden">
-                <img
-                  src={mascot === 'chipmunk' ? chipmunkWandImg : pandaGouacheImg}
-                  alt={mascot === 'chipmunk' ? '拿著仙女棒的花栗鼠' : '戴著眼鏡看書的貓熊'}
-                  className="w-full h-full object-cover rounded-[14px]"
-                />
-              </div>
-            )}
+            <div className="w-32 h-32 rounded-[20px] p-1 bg-[#FFFDF7] border-2 border-[#D59233]/70 shadow-sm my-1 overflow-hidden">
+              <img
+                src={
+                  mascot === 'chipmunk'
+                    ? chipmunkWandImg
+                    : mascot === 'cat'
+                      ? CANDY_HOUSE_CAT_IMG
+                      : pandaGouacheImg
+                }
+                alt={
+                  mascot === 'chipmunk'
+                    ? '拿著仙女棒的花栗鼠'
+                    : mascot === 'cat'
+                      ? '糖果屋貓咪'
+                      : '戴著眼鏡看書的貓熊'
+                }
+                className="w-full h-full object-cover object-center rounded-[14px]"
+              />
+            </div>
 
             <p className="text-[11px] text-[#4E6E52] tracking-wider font-bold mt-3 mb-1">
               民俗圖案水粉童話 · Weekly Psychological Support

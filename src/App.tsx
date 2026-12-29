@@ -12,7 +12,7 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import { PandaReadingMascot } from './components/PandaReadingMascot';
-import { CatDesktopIcon } from './components/CatDesktopIcon';
+import { CandyHouseCatMascot } from './components/CandyHouseCatMascot';
 import { ChipmunkVector } from './components/ChipmunkVector';
 import { FolkCornerFloral, FolkDivider } from './components/FolkFloralDecor';
 import { DesktopIconModal } from './components/DesktopIconModal';
@@ -189,8 +189,9 @@ export default function App() {
       showToast(picked, '🐼');
     } else if (mascot === 'cat') {
       const catNotes = [
-        `小虎斑貓咪握著氣球，本週已溫暖陪伴了 ${total} 位朋友！`,
-        `點選右上角「桌面圖示」可以下載並將氣球貓咪放到你的桌面喔！`,
+        `糖果屋貓咪踩著腳印小路報到：本週已溫暖陪伴了 ${total} 位朋友！`,
+        `推開香甜的糖果屋小門，給努力傾聽的你一點元氣與甜意！`,
+        `每一份溫柔的心理支持，都像寶箱裡閃閃發亮的小寶石一樣珍貴！`,
       ];
       const picked = catNotes[Math.floor(Math.random() * catNotes.length)];
       showToast(picked, '🐱');
@@ -357,7 +358,7 @@ export default function App() {
                       : 'text-[#6A5144] hover:text-[#2B211C]'
                   }`}
                 >
-                  氣球小貓
+                  糖果屋貓咪
                 </button>
                 <button
                   type="button"
@@ -397,11 +398,10 @@ export default function App() {
                   size={200}
                 />
               ) : mascot === 'cat' ? (
-                <CatDesktopIcon
+                <CandyHouseCatMascot
                   onClick={pokeMascot}
                   isJumping={isJumping}
-                  size={184}
-                  className="rounded-[24px] shadow-md border-2 border-[#D59233]/60 p-1 bg-[#FFFDF7]"
+                  size={200}
                 />
               ) : (
                 <ChipmunkVector

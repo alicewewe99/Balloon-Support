@@ -262,7 +262,7 @@ export async function renderShareCard({
     mascot === 'chipmunk'
       ? chipmunkWandImg
       : mascot === 'cat'
-        ? '/cat-icon.svg'
+        ? '/assets/aistudio/B3B2302C-F67A-48F7-8929-1A96C7410E02_87f781d0.png'
         : pandaGouacheImg;
 
   let mascotImg: HTMLImageElement | null = null;
