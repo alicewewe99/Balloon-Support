@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { X, Download, Copy, Check, BookOpen } from 'lucide-react';
+import { dataUrlToBlob, downloadBlob } from '../utils/download';
 
 interface ShareCardModalProps {
   isOpen: boolean;
   isLoading: boolean;
   imageUrl: string;
+  imageBlob?: Blob | null;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -13,6 +15,7 @@ export function ShareCardModal({
   isOpen,
   isLoading,
   imageUrl,
+  imageBlob,
   onClose,
   onToast,
 }: ShareCardModalProps) {
@@ -20,34 +23,49 @@ export function ShareCardModal({
 
   if (!isOpen) return null;
 
+  const getPngBlob = (): Blob | null => {
+    if (imageBlob) return imageBlob;
+    if (!imageUrl) return null;
+    try {
+      return dataUrlToBlob(imageUrl);
+    } catch {
+      return null;
+    }
+  };
+
   const handleDownload = () => {
-    if (!imageUrl) return;
-    const a = document.createElement('a');
-    a.href = imageUrl;
-    a.download = `門診心理支持統計_${new Date().toISOString().slice(0, 10)}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    const blob = getPngBlob();
+    if (!blob) {
+      onToast('尚未產生圖片，請再試一次');
+      return;
+    }
+    const today = new Date();
+    const dateStamp = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    downloadBlob(blob, `門診心理支持統計_${dateStamp}.png`);
     onToast('圖片已開始下載');
   };
 
   const handleCopyImage = async () => {
-    if (!imageUrl) return;
+    const blob = getPngBlob();
+    if (!blob) {
+      onToast('尚未產生圖片，請再試一次');
+      return;
+    }
     try {
-      const response = await fetch(imageUrl);
-      const blob = await response.blob();
-      if (navigator.clipboard && window.ClipboardItem) {
+      if (navigator.clipboard && typeof window.ClipboardItem !== 'undefined') {
         await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': blob }),
+          new window.ClipboardItem({ 'image/png': blob }),
         ]);
         setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        window.setTimeout(() => setCopied(false), 2000);
         onToast('圖片已複製到剪貼簿，可直接貼上分享');
       } else {
         handleDownload();
+        onToast('此裝置不支援複製圖片，已為您下載 PNG');
       }
     } catch {
       handleDownload();
+      onToast('無法直接複製圖片，已為您改為下載 PNG');
     }
   };
 
@@ -83,7 +101,7 @@ export function ShareCardModal({
           <div id="modal-loading" className="py-14 flex flex-col items-center justify-center gap-3">
             <div className="w-10 h-10 border-3 border-[#B83B2B] border-t-transparent rounded-full animate-spin" />
             <p className="text-xs text-[#6A5144] font-medium">
-              眼鏡貓熊正在為您繪製水粉統計卡...
+              正在為您繪製水粉童話統計卡...
             </p>
           </div>
         )}

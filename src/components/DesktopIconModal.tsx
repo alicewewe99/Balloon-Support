@@ -8,6 +8,7 @@ import {
   Share2,
 } from 'lucide-react';
 import pandaLedgerIconImg from '../assets/images/panda_ledger_icon_gouache_1796998070212.jpg';
+import { canvasToPngBlob, downloadBlob, downloadUrlAsBlob } from '../utils/download';
 
 interface DesktopIconModalProps {
   isOpen: boolean;
@@ -26,69 +27,71 @@ export function DesktopIconModal({
 
   if (!isOpen) return null;
 
-  // Render PNG at target resolution or download pre-rendered high-res PNGs
+  const renderIconBlob = (size: number): Promise<Blob> => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Could not initialize canvas context'));
+            return;
+          }
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, size, size);
+          const blob = await canvasToPngBlob(canvas);
+          resolve(blob);
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = (err) => reject(err);
+      img.src = pandaLedgerIconImg;
+    });
+  };
+
+  // Download pre-rendered high-res PNGs or render exact size from bundled icon image
   const handleDownloadPNG = async (size: number) => {
+    if (downloadingSize !== null) return;
     setDownloadingSize(size);
+    const filename = `每週門診心理支持_貓熊登記書籍桌面圖示_${size}x${size}.png`;
+
     try {
       if (size === 512 || size === 192) {
         const fileUrl = size === 512 ? '/pwa-512x512.png' : '/pwa-192x192.png';
-        const res = await fetch(fileUrl);
-        const blob = await res.blob();
-        const a = document.createElement('a');
-        a.download = `每週門診心理支持_貓熊登記書籍桌面圖示_${size}x${size}.png`;
-        a.href = URL.createObjectURL(blob);
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setDownloadingSize(null);
-        onToast(`已成功下載 ${size}x${size} 貓熊登記書籍桌面圖示`);
-        return;
+        try {
+          await downloadUrlAsBlob(fileUrl, filename);
+          onToast(`已成功下載 ${size}x${size} 貓熊登記書籍桌面圖示`);
+          return;
+        } catch {
+          // Fall through to canvas rendering from bundled asset
+        }
       }
 
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        ctx.drawImage(img, 0, 0, size, size);
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          const a = document.createElement('a');
-          a.download = `每週門診心理支持_貓熊登記書籍桌面圖示_${size}x${size}.png`;
-          a.href = URL.createObjectURL(blob);
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setDownloadingSize(null);
-          onToast(`已成功下載 ${size}x${size} 貓熊登記書籍桌面圖示`);
-        }, 'image/png');
-      };
-
-      img.onerror = () => {
-        setDownloadingSize(null);
-        handleDownloadSVG();
-      };
-
-      img.src = pandaLedgerIconImg;
+      const blob = await renderIconBlob(size);
+      downloadBlob(blob, filename);
+      onToast(`已成功下載 ${size}x${size} 貓熊登記書籍桌面圖示`);
     } catch (err) {
-      console.error(err);
+      console.error('Icon PNG download error:', err);
+      onToast('PNG 下載失敗，請再試一次');
+    } finally {
       setDownloadingSize(null);
-      handleDownloadSVG();
     }
   };
 
-  const handleDownloadSVG = () => {
-    const a = document.createElement('a');
-    a.href = '/panda-icon.svg';
-    a.download = '每週門診心理支持_貓熊登記書籍桌面圖示.svg';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    onToast('已成功下載 SVG 向量圖示檔');
+  const handleDownloadSVG = async () => {
+    const filename = '每週門診心理支持_貓熊登記書籍桌面圖示.svg';
+    try {
+      await downloadUrlAsBlob('/panda-icon.svg', filename);
+      onToast('已成功下載 SVG 向量圖示檔');
+    } catch (err) {
+      console.error('Icon SVG download error:', err);
+      onToast('SVG 下載失敗，請再試一次');
+    }
   };
 
   return (

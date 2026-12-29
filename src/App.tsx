@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
-import html2canvas from 'html2canvas';
+import { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Calendar,
@@ -19,11 +18,11 @@ import { FolkCornerFloral, FolkDivider } from './components/FolkFloralDecor';
 import { DesktopIconModal } from './components/DesktopIconModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { ReportCardTemplate } from './components/ReportCardTemplate';
 import { ShareCardModal } from './components/ShareCardModal';
 import { DirectEditModal } from './components/DirectEditModal';
 import { Toast } from './components/Toast';
 import { ToastState } from './types';
+import { renderShareCard } from './utils/renderShareCard';
 import folkBackdropImg from './assets/images/folk_gouache_backdrop_1796997472331.jpg';
 
 export default function App() {
@@ -43,12 +42,11 @@ export default function App() {
   const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
   const [shareModalLoading, setShareModalLoading] = useState<boolean>(false);
   const [shareImageUrl, setShareImageUrl] = useState<string>('');
+  const [shareImageBlob, setShareImageBlob] = useState<Blob | null>(null);
   const [directEditOpen, setDirectEditOpen] = useState<boolean>(false);
   const [desktopIconModalOpen, setDesktopIconModalOpen] = useState<boolean>(false);
   const [mascot, setMascot] = useState<'panda' | 'cat' | 'chipmunk'>('panda');
   const [toast, setToast] = useState<ToastState>({ show: false, message: '' });
-
-  const cardRef = useRef<HTMLDivElement>(null);
 
   // Initialize date range to current week (Monday to Sunday)
   useEffect(() => {
@@ -244,10 +242,12 @@ export default function App() {
     }
   };
 
-  // Generate share card
+  // Generate share card via crisp Canvas 2D renderer
   const generateShareCard = async () => {
     setShareModalOpen(true);
     setShareModalLoading(true);
+    setShareImageUrl('');
+    setShareImageBlob(null);
 
     confetti({
       particleCount: 42,
@@ -256,25 +256,21 @@ export default function App() {
       colors: ['#B83B2B', '#D59233', '#4E6E52', '#F3D99B', '#D6604D'],
     });
 
-    setTimeout(async () => {
-      if (!cardRef.current) return;
-      try {
-        const canvas = await html2canvas(cardRef.current, {
-          backgroundColor: '#F6EFE2',
-          scale: 3,
-          useCORS: true,
-          logging: false,
-        });
-        const base64Image = canvas.toDataURL('image/png');
-        setShareImageUrl(base64Image);
-        setShareModalLoading(false);
-      } catch (err) {
-        console.error('Card capture error:', err);
-        setShareModalLoading(false);
-        setShareModalOpen(false);
-        showToast('卡片生成失敗，請再試一次', '⚠️');
-      }
-    }, 350);
+    try {
+      const { blob, dataUrl } = await renderShareCard({
+        total,
+        periodText: getFormattedPeriod(),
+        mascot,
+      });
+      setShareImageBlob(blob);
+      setShareImageUrl(dataUrl);
+      setShareModalLoading(false);
+    } catch (err) {
+      console.error('Card capture error:', err);
+      setShareModalLoading(false);
+      setShareModalOpen(false);
+      showToast('卡片生成失敗，請再試一次', '⚠️');
+    }
   };
 
   return (
@@ -654,21 +650,12 @@ export default function App() {
         </footer>
       </main>
 
-      {/* Hidden Card Wrapper for html2canvas to screenshot */}
-      <div id="hidden-card-wrapper" className="absolute left-[-9999px] top-[-9999px]">
-        <ReportCardTemplate
-          cardRef={cardRef}
-          total={total}
-          periodText={periodString}
-          mascot={mascot}
-        />
-      </div>
-
       {/* Share Card Modal */}
       <ShareCardModal
         isOpen={shareModalOpen}
         isLoading={shareModalLoading}
         imageUrl={shareImageUrl}
+        imageBlob={shareImageBlob}
         onClose={() => setShareModalOpen(false)}
         onToast={(msg) => showToast(msg, '📖')}
       />
