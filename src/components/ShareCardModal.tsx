@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Download, Copy, Check, BookOpen } from 'lucide-react';
 import { dataUrlToBlob, downloadBlob } from '../utils/download';
 
@@ -20,6 +20,31 @@ export function ShareCardModal({
   onToast,
 }: ShareCardModalProps) {
   const [copied, setCopied] = useState(false);
+  const [blobUrl, setBlobUrl] = useState<string>('');
+
+  // Create a persistent blob URL for the open modal so mobile long-press save
+  // ("儲存影像" / "加入照片") works reliably on iOS Safari, Android Chrome, and WebViews.
+  useEffect(() => {
+    if (!isOpen || (!imageBlob && !imageUrl)) {
+      setBlobUrl('');
+      return;
+    }
+
+    let createdUrl = '';
+    try {
+      const sourceBlob = imageBlob ?? dataUrlToBlob(imageUrl);
+      createdUrl = URL.createObjectURL(sourceBlob);
+      setBlobUrl(createdUrl);
+    } catch {
+      setBlobUrl(imageUrl);
+    }
+
+    return () => {
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl);
+      }
+    };
+  }, [isOpen, imageBlob, imageUrl]);
 
   if (!isOpen) return null;
 
@@ -69,6 +94,8 @@ export function ShareCardModal({
     }
   };
 
+  const displaySrc = blobUrl || imageUrl;
+
   return (
     <div
       id="share-modal"
@@ -76,11 +103,11 @@ export function ShareCardModal({
       onClick={onClose}
     >
       <div
-        className="gouache-card rounded-3xl max-w-sm w-full p-5 border-2 border-[#D59233]/60 text-center overflow-hidden flex flex-col max-h-[90vh] shadow-2xl relative"
+        className="gouache-card rounded-3xl max-w-sm w-full p-5 border-2 border-[#D59233]/60 text-center flex flex-col max-h-[90dvh] shadow-2xl relative"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex justify-between items-center pb-3 border-b border-[#DFCFB7] mb-3">
+        {/* Header (never overlapped by image) */}
+        <div className="flex justify-between items-center pb-3 border-b border-[#DFCFB7] mb-3 shrink-0">
           <span className="text-sm font-bold text-[#2B211C] flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#B83B2B]" /> 水粉童話統計分享卡
           </span>
@@ -98,7 +125,7 @@ export function ShareCardModal({
 
         {/* Loading State */}
         {isLoading && (
-          <div id="modal-loading" className="py-14 flex flex-col items-center justify-center gap-3">
+          <div id="modal-loading" className="py-14 flex flex-col items-center justify-center gap-3 shrink-0">
             <div className="w-10 h-10 border-3 border-[#B83B2B] border-t-transparent rounded-full animate-spin" />
             <p className="text-xs text-[#6A5144] font-medium">
               正在為您繪製水粉童話統計卡...
@@ -106,25 +133,36 @@ export function ShareCardModal({
           </div>
         )}
 
-        {/* Image Content */}
-        {!isLoading && imageUrl && (
-          <div id="modal-image-container" className="overflow-y-auto no-scrollbar flex-1 flex flex-col items-center">
-            <p className="text-xs text-[#6A5144] mb-3 font-medium">
-              長按下方繪本卡片即可儲存，或使用按鈕一鍵下載
+        {/* Image Content (min-h-0 ensures scroll container never overflows over header/footer) */}
+        {!isLoading && displaySrc && (
+          <div
+            id="modal-image-container"
+            className="min-h-0 overflow-y-auto no-scrollbar flex-1 flex flex-col items-center"
+          >
+            <p className="text-xs text-[#6A5144] mb-3 font-medium shrink-0 leading-relaxed">
+              長按下方圖片即可儲存到相簿，或點擊按鈕下載
             </p>
 
-            <div className="w-full max-w-[280px] bg-[#F6EFE2] rounded-2xl overflow-hidden shadow-md border border-[#DFCFB7] my-1">
+            {/* Keep container free of overlays/pointer-events blockers so long-press always hits <img> */}
+            <div className="w-full max-w-[290px] bg-[#F6EFE2] rounded-2xl shadow-md border border-[#DFCFB7] my-1 shrink-0 p-1">
               <img
                 id="rendered-share-image"
-                src={imageUrl}
+                src={displaySrc}
                 alt="每週門診心理支持統計分享卡"
+                draggable={true}
                 referrerPolicy="no-referrer"
-                className="w-full h-auto object-contain block"
+                className="w-full h-auto object-contain block rounded-xl"
+                style={{
+                  WebkitTouchCallout: 'default',
+                  WebkitUserSelect: 'auto',
+                  userSelect: 'auto',
+                  touchAction: 'auto',
+                }}
               />
             </div>
 
             {/* Quick action buttons */}
-            <div className="grid grid-cols-2 gap-2.5 w-full mt-4">
+            <div className="grid grid-cols-2 gap-2.5 w-full mt-4 shrink-0">
               <button
                 type="button"
                 onClick={handleDownload}
@@ -145,8 +183,8 @@ export function ShareCardModal({
           </div>
         )}
 
-        {/* Footer */}
-        <div className="mt-4 pt-3 border-t border-[#DFCFB7]">
+        {/* Footer (never overlapped by image) */}
+        <div className="mt-4 pt-3 border-t border-[#DFCFB7] shrink-0">
           <button
             id="modal-return-btn"
             type="button"

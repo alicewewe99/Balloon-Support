@@ -150,7 +150,7 @@ export function DesktopIconModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="overflow-y-auto no-scrollbar flex-1 space-y-4">
+        <div className="min-h-0 overflow-y-auto no-scrollbar flex-1 space-y-4">
           {activeTab === 'preview' ? (
             <>
               {/* Realistic App Icon Display */}
@@ -161,15 +161,27 @@ export function DesktopIconModal({
                       <img
                         src={pandaLedgerIconImg}
                         alt="可愛卡通貓熊拿住書籍登記資料桌面圖示"
+                        draggable={true}
                         referrerPolicy="no-referrer"
                         onError={() => setImgFailed(true)}
                         className="w-full h-full object-cover"
+                        style={{
+                          WebkitTouchCallout: 'default',
+                          WebkitUserSelect: 'auto',
+                          userSelect: 'auto',
+                        }}
                       />
                     ) : (
                       <img
                         src="/panda-icon.svg"
                         alt="可愛卡通貓熊拿住書籍登記資料桌面圖示"
+                        draggable={true}
                         className="w-full h-full object-cover"
+                        style={{
+                          WebkitTouchCallout: 'default',
+                          WebkitUserSelect: 'auto',
+                          userSelect: 'auto',
+                        }}
                       />
                     )}
                   </div>

@@ -10,8 +10,8 @@ export interface RenderedShareCard {
 }
 
 const WIDTH = 460;
-const HEIGHT = 600;
-const SCALE = 3;
+const HEIGHT = 640;
+const SCALE = 2.5;
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -32,7 +32,6 @@ function drawRoundedRect(
 }
 
 function drawPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  // Subtle deterministic grain so repeated renders look consistent and handmade
   let seed = 4219;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -71,7 +70,7 @@ function drawCornerFloral(
 
   // Botanical vine curve
   ctx.strokeStyle = '#4E6E52';
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.4;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(8, 68);
@@ -136,12 +135,16 @@ function drawCornerFloral(
   ctx.restore();
 }
 
-function drawFolkDivider(ctx: CanvasRenderingContext2D, centerX: number, centerY: number, width: number) {
+function drawFolkDivider(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  width: number
+) {
   ctx.save();
   const half = width / 2;
   const lineGap = 32;
 
-  // Left gradient line
   const leftGrad = ctx.createLinearGradient(centerX - half, centerY, centerX - lineGap, centerY);
   leftGrad.addColorStop(0, 'rgba(213, 146, 51, 0)');
   leftGrad.addColorStop(1, 'rgba(213, 146, 51, 0.65)');
@@ -152,7 +155,6 @@ function drawFolkDivider(ctx: CanvasRenderingContext2D, centerX: number, centerY
   ctx.lineTo(centerX - lineGap, centerY);
   ctx.stroke();
 
-  // Right gradient line
   const rightGrad = ctx.createLinearGradient(centerX + lineGap, centerY, centerX + half, centerY);
   rightGrad.addColorStop(0, 'rgba(213, 146, 51, 0.65)');
   rightGrad.addColorStop(1, 'rgba(213, 146, 51, 0)');
@@ -278,8 +280,8 @@ export async function renderShareCard({
   }
 
   const canvas = document.createElement('canvas');
-  canvas.width = WIDTH * SCALE;
-  canvas.height = HEIGHT * SCALE;
+  canvas.width = Math.round(WIDTH * SCALE);
+  canvas.height = Math.round(HEIGHT * SCALE);
 
   const ctx = canvas.getContext('2d');
   if (!ctx) {
@@ -293,9 +295,9 @@ export async function renderShareCard({
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   drawPaperGrain(ctx, WIDTH, HEIGHT);
 
-  // Outer Folk Pattern frame (#EFE5D3/60 with #D59233/75 border)
-  const outerX = 28;
-  const outerY = 28;
+  // Outer Folk Pattern frame (#EFE5D3 with #D59233 border)
+  const outerX = 24;
+  const outerY = 24;
   const outerW = WIDTH - outerX * 2;
   const outerH = HEIGHT - outerY * 2;
 
@@ -308,7 +310,7 @@ export async function renderShareCard({
   ctx.stroke();
   ctx.restore();
 
-  // Inner cream card (#FFFDF7 with subtle shadow and #B83B2B/35 border)
+  // Inner cream card (#FFFDF7 with subtle shadow and #B83B2B border)
   const innerX = outerX + 9;
   const innerY = outerY + 9;
   const innerW = outerW - 18;
@@ -330,32 +332,37 @@ export async function renderShareCard({
   // Subtle inner card grain
   drawPaperGrain(ctx, WIDTH, HEIGHT);
 
-  // Decorative corner florals
-  drawCornerFloral(ctx, innerX + 4, innerY + 4, 66, false);
-  drawCornerFloral(ctx, innerX + innerW - 70, innerY + 4, 66, true);
+  // Decorative corner florals kept strictly inside the top corner band (y: 35..79)
+  // so they NEVER overlap the header text below them
+  drawCornerFloral(ctx, innerX + 6, innerY + 2, 44, false);
+  drawCornerFloral(ctx, innerX + innerW - 50, innerY + 2, 44, true);
 
-  // Header content
+  // Small subtle centered botanical ornament between the two corner florals
+  const cx = WIDTH / 2;
+  drawFolkDivider(ctx, cx, innerY + 24, 150);
+
+  // Header content placed cleanly BELOW the decorative floral band
   const contentLeft = innerX + 28;
   const contentRight = innerX + innerW - 28;
-  const headerTop = innerY + 34;
+  const headerTop = innerY + 52; // y = 85
 
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#B83B2B';
-  ctx.font = "700 15px 'Fraunces', 'Noto Sans TC', Georgia, serif";
+  ctx.font = "700 16px 'Fraunces', 'Noto Sans TC', Georgia, serif";
   ctx.fillText('Folk Tale Studio', contentLeft, headerTop);
 
   ctx.fillStyle = '#6A5144';
   ctx.font = "500 11px 'Noto Sans TC', -apple-system, sans-serif";
-  ctx.fillText('每週門診心理支持統計', contentLeft, headerTop + 21);
+  ctx.fillText('每週門診心理支持統計', contentLeft, headerTop + 22);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#6A5144';
-  ctx.font = "700 11px 'Noto Sans TC', -apple-system, sans-serif";
+  ctx.font = "700 12px 'Noto Sans TC', -apple-system, sans-serif";
   ctx.fillText(periodText, contentRight, headerTop + 12);
 
   // Header dashed divider
-  const headerDividerY = innerY + 86;
+  const headerDividerY = headerTop + 49; // y = 134
   ctx.save();
   ctx.setLineDash([4, 4]);
   ctx.strokeStyle = '#DFCFB7';
@@ -366,13 +373,10 @@ export async function renderShareCard({
   ctx.stroke();
   ctx.restore();
 
-  // Center X
-  const cx = WIDTH / 2;
-
   // Mascot framed artwork
-  const frameSize = 136;
+  const frameSize = 148;
   const frameX = cx - frameSize / 2;
-  const frameY = headerDividerY + 22;
+  const frameY = headerDividerY + 22; // y = 156..304
 
   ctx.save();
   drawRoundedRect(ctx, frameX, frameY, frameSize, frameSize, 20);
@@ -411,16 +415,16 @@ export async function renderShareCard({
 
   // Main Title
   ctx.fillStyle = '#2B211C';
-  ctx.font = "700 19px 'Noto Sans TC', -apple-system, sans-serif";
+  ctx.font = "700 20px 'Noto Sans TC', -apple-system, sans-serif";
   ctx.fillText('本週門診心理支持數量', cx, frameY + frameSize + 40);
 
   // Folk Divider
-  drawFolkDivider(ctx, cx, frameY + frameSize + 82, 200);
+  drawFolkDivider(ctx, cx, frameY + frameSize + 84, 210);
 
   // Big Number Row: 共 {total} 位
   const totalStr = String(total);
-  const numberFontSize = totalStr.length >= 5 ? 64 : totalStr.length === 4 ? 76 : 96;
-  const numberBaselineY = frameY + frameSize + 180;
+  const numberFontSize = totalStr.length >= 5 ? 60 : totalStr.length === 4 ? 72 : 90;
+  const numberBaselineY = frameY + frameSize + 182; // y = 486
 
   ctx.textBaseline = 'alphabetic';
   ctx.font = `800 ${numberFontSize}px 'Fraunces', 'Noto Sans TC', Georgia, serif`;
@@ -453,15 +457,15 @@ export async function renderShareCard({
   ctx.font = "700 20px 'Noto Sans TC', -apple-system, sans-serif";
   ctx.fillText(suffixText, cursorX, numberBaselineY - 4);
 
-  // Warm closing note
+  // Warm closing note (22px below baseline)
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#6A5144';
   ctx.font = "500 12px 'Noto Sans TC', -apple-system, sans-serif";
   ctx.fillText('在故事與傾聽之間，溫柔守護每一顆心靈', cx, numberBaselineY + 22);
 
-  // Footer dashed divider
-  const footerDividerY = innerY + innerH - 54;
+  // Footer dashed divider (24px clear gap below closing note)
+  const footerDividerY = innerY + innerH - 58; // y = 549
   ctx.save();
   ctx.setLineDash([4, 4]);
   ctx.strokeStyle = '#DFCFB7';
@@ -472,12 +476,12 @@ export async function renderShareCard({
   ctx.stroke();
   ctx.restore();
 
-  // Footer branding
+  // Footer branding centered in bottom band
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#6A5144';
   ctx.font = "600 10px 'Fraunces', 'Noto Sans TC', Georgia, serif";
-  ctx.fillText('SOUL WELLNESS CENTER · GOUACHE CHRONICLE', cx, footerDividerY + 24);
+  ctx.fillText('SOUL WELLNESS CENTER · GOUACHE CHRONICLE', cx, footerDividerY + 28);
 
   ctx.restore();
 

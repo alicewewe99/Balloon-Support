@@ -330,12 +330,12 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN: Storybook Hero Mascot & Tactile Counter */}
           <section className="lg:col-span-7 gouache-card rounded-3xl p-6 sm:p-8 border border-[#DFCFB7] relative overflow-hidden">
-            {/* Folk Gouache Corner Florals */}
-            <FolkCornerFloral className="w-20 h-20 absolute top-1 left-1 opacity-85" />
-            <FolkCornerFloral className="w-20 h-20 absolute top-1 right-1 opacity-85" flip />
+            {/* Folk Gouache Corner Florals kept clear of text and controls */}
+            <FolkCornerFloral className="w-12 h-12 sm:w-14 sm:h-14 absolute top-1 left-1 opacity-75" />
+            <FolkCornerFloral className="w-12 h-12 sm:w-14 sm:h-14 absolute top-1 right-1 opacity-75" flip />
 
             {/* Top Mascot Switcher & Quiet Story Subtitle */}
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-5 relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-5 mb-5 relative z-10">
               <div className="flex items-center gap-1 p-1 bg-[#EFE5D3] rounded-xl border border-[#DFCFB7]">
                 <button
                   type="button"
